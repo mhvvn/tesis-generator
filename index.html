@@ -34,10 +34,10 @@
   h1.brand{font-size:15.5px;margin:0;line-height:1.2;font-weight:700;}
   .brand-sub{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;}
   .status-slot{flex:1;min-width:0;display:flex;justify-content:center;}
-  .status-msg{font-size:12.5px;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #f0dcd6;border-radius:6px;padding:5px 10px;line-height:1.45;
+  .status-msg{font-size:12.5px;color:#fff;background:#2f2c29;border-radius:6px;padding:5px 10px;line-height:1.45;
     max-width:560px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
   .status-msg:empty{display:none;}
-  .status-msg button{border:none;background:none;color:var(--accent-ink);font-weight:700;text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0 2px;}
+  .status-msg button{border:none;background:none;color:#fff;font-weight:700;text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0 2px;}
   .actions{display:flex;align-items:center;gap:8px;flex:none;}
 
   /* ---------- Tombol ---------- */
@@ -46,10 +46,13 @@
   .btn svg{width:15px;height:15px;flex:none;}
   .btn-primary{background:var(--accent);color:#fff;}
   .btn-primary:hover{background:var(--accent-ink);}
-  .btn-outline{background:#fff;color:var(--accent-ink);border-color:var(--accent);}
-  .btn-outline:hover{background:var(--accent-soft);}
-  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-2);}
-  .btn-ghost:hover{background:var(--bg);}
+  .btn-dark{background:#3a3632;color:#fff;}
+  .btn-dark:hover{background:#24211f;}
+  .btn-blue{background:#2b5c8a;color:#fff;}
+  .btn-blue:hover{background:#204668;}
+  .btn-danger{background:#b42318;color:#fff;}
+  .btn-danger:hover{background:#8f1c13;}
+  .menu > summary.busy{pointer-events:none;opacity:.85;}
   .btn:disabled{opacity:.6;cursor:wait;}
   .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite;}
   .spinner.dark{border-color:rgba(0,0,0,.15);border-top-color:var(--accent);}
@@ -60,12 +63,12 @@
   .menu{position:relative;}
   .menu > summary{list-style:none;}
   .menu > summary::-webkit-details-marker{display:none;}
-  .menu > summary .car{font-size:10px;color:var(--muted);}
+  .menu > summary .car{font-size:10px;opacity:.85;}
   .menu-list{position:absolute;right:0;top:calc(100% + 6px);width:230px;background:#fff;border:1px solid var(--line);border-radius:var(--r);
     box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:40;}
-  .menu-list button{display:block;width:100%;text-align:left;border:none;background:none;border-radius:6px;padding:8px 10px;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit;}
+  .menu-list button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:none;background:none;border-radius:6px;padding:8px 10px;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit;}
   .menu-list button:hover{background:var(--bg);}
-  .menu-list button.warn{color:#a33;}
+  .menu-list button small{color:var(--muted);font-size:11.5px;}
   .menu-list hr{border:none;border-top:1px solid var(--line);margin:5px 4px;}
 
   /* ---------- Tata letak utama ---------- */
@@ -106,12 +109,11 @@
     .pv-bar{top:44px;}
   }
   @media (max-width:600px){
-    .brand-sub,.btn .lg{display:none;}
+    .brand-sub{display:none;}
     .btn{padding:0 11px;}
     .actions{width:100%;margin-left:0;}
     .actions > .btn,.actions > .menu{flex:1;}
     .menu > summary{width:100%;}
-    .menu-list{left:0;right:auto;}
     .grid4{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
   }
 
@@ -128,6 +130,7 @@
   .switch input:checked + .sl:before{transform:translateX(18px);}
   .switch input:focus-visible + .sl{box-shadow:0 0 0 3px rgba(138,51,36,.3);}
   @media (prefers-reduced-motion:reduce){.switch .sl,.switch .sl:before{transition:none;}}
+  .starter{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:12.5px;color:var(--muted);}
   .lock-card{border:1px dashed var(--line-2);border-radius:var(--r);margin:12px 0;padding:14px;background:#fbfaf8;text-align:center;}
   .lock-card .lt1{font-weight:600;font-size:13px;}
   .lock-card .lt2{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.5;}
@@ -318,24 +321,23 @@
     <div class="logo-mark" aria-hidden="true">GT</div>
     <div>
       <h1 class="brand">Generator Tesis</h1>
-      <div class="brand-sub">Proposal &amp; tesis lengkap, siap PDF / Word</div>
+      <div class="brand-sub">Penelitian (Skripsi, Tesis, Tugas Akhir) → PDF / Word</div>
     </div>
   </div>
   <div class="status-slot"><div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div></div>
   <div class="actions">
-    <details class="menu" id="projectMenu">
-      <summary class="btn btn-ghost">Proyek <span class="car">▾</span></summary>
+    <button class="btn btn-dark" id="loadJsonBtn" type="button" title="Buka berkas proyek (.json) yang pernah disimpan">Upload</button>
+    <button class="btn btn-danger" id="resetBtn" type="button" title="Kosongkan semua isian">Clear</button>
+    <button class="btn btn-blue" id="printBtn" type="button" title="Cetak langsung dari browser; bisa juga Simpan sebagai PDF di dialog cetak">Print</button>
+    <details class="menu" id="dlMenu">
+      <summary class="btn btn-primary" id="dlMenuBtn">Download <span class="car">▾</span></summary>
       <div class="menu-list">
-        <button type="button" id="exampleBtn">Isi contoh data</button>
-        <button type="button" id="saveJsonBtn">Simpan proyek (.json)</button>
-        <button type="button" id="loadJsonBtn">Buka proyek (.json)</button>
+        <button type="button" id="downloadBtn">PDF <small>.pdf</small></button>
+        <button type="button" id="docxBtn" title="Dokumen Word asli: teks bisa disunting, Daftar Isi tertaut">Word <small>.docx</small></button>
         <hr>
-        <button type="button" class="warn" id="resetBtn">Kosongkan semua</button>
+        <button type="button" id="saveJsonBtn" title="Simpan isian untuk dibuka lagi dengan tombol Upload">Proyek <small>.json</small></button>
       </div>
     </details>
-    <button class="btn btn-ghost" id="printBtn" type="button" title="Teks tajam dan bisa disalin; pilih Simpan sebagai PDF di dialog cetak">Cetak</button>
-    <button class="btn btn-outline" id="docxBtn" type="button" title="Dokumen Word asli (.docx): teks bisa disunting, Daftar Isi tertaut"><span><span class="lg">Unduh </span>Word</span></button>
-    <button class="btn btn-primary" id="downloadBtn" type="button"><span><span class="lg">Unduh </span>PDF</span></button>
     <input type="file" id="jsonInput" accept="application/json,.json" hidden>
   </div>
 </header>
@@ -348,11 +350,7 @@
 <div class="app">
   <div class="form-panel" id="formPanel">
    <div class="form-main">
-    <div class="mode-card" id="modeCard">
-      <label class="switch" title="Aktifkan Bab IV–V"><input type="checkbox" id="fullToggle" aria-describedby="modeDesc"><span class="sl"></span></label>
-      <div class="mc-txt"><div class="mc-t" id="modeTitle">Aktifkan Bab IV–V (Tesis Lengkap)</div>
-      <div class="mc-d" id="modeDesc">Sekarang: mode Proposal, hanya Bab I–III yang diisi dan dicetak.</div></div>
-    </div>
+    <div class="starter">Baru mulai? Lihat contoh hasilnya. <button class="mini-btn" type="button" id="exampleBtn">Isi contoh data</button></div>
 
     <div class="group-label">Halaman awal</div>
 
@@ -576,6 +574,13 @@
         <div class="pn-sum" id="pnSummary">…</div>
       </div>
     </details>
+
+    <div class="group-label">Jenis dokumen</div>
+    <div class="mode-card" id="modeCard">
+      <label class="switch" title="Aktifkan Bab IV–V"><input type="checkbox" id="fullToggle" aria-describedby="modeDesc"><span class="sl"></span></label>
+      <div class="mc-txt"><div class="mc-t" id="modeTitle">Aktifkan Bab IV–V (Tesis Lengkap)</div>
+      <div class="mc-d" id="modeDesc">Sekarang: mode Proposal, hanya Bab I–III yang diisi dan dicetak.</div></div>
+    </div>
    </div>
 
     <footer class="form-footer">
@@ -1403,7 +1408,7 @@ $('downloadBtn').addEventListener('click', async ()=>{
     setStatus('Isi minimal Judul dan Nama Penulis sebelum mengunduh PDF.'); return;
   }
   if(!window.jspdf){ setStatus('Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
-  const btn=$('downloadBtn'), btnHtml=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span><span>Memproses PDF…</span>';
+  const btn=$('dlMenuBtn'), btnHtml=btn.innerHTML; $('dlMenu').open=false; btn.classList.add('busy'); btn.innerHTML='<span class="spinner"></span><span>Memproses PDF…</span>';
   const pv=$('preview'), host=$('exportHost');
   let pages=[];
   try{
@@ -1454,7 +1459,7 @@ $('downloadBtn').addEventListener('click', async ()=>{
     if(pages.length) pv.replaceChildren(...pages);
     document.body.classList.remove('exporting');
     overlay(false);
-    btn.disabled=false; btn.innerHTML=btnHtml;
+    btn.classList.remove('busy'); btn.innerHTML=btnHtml;
   }
 });
 
@@ -1917,7 +1922,7 @@ $('docxBtn').addEventListener('click', async ()=>{
   if(!String(state.judul).trim() || !String(state.penulis).trim()){
     setStatus('Isi minimal Judul dan Nama Penulis sebelum mengunduh Word.'); return;
   }
-  const btn=$('docxBtn'), btnHtml=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner dark"></span><span>Menyusun Word…</span>';
+  const btn=$('dlMenuBtn'), btnHtml=btn.innerHTML; $('dlMenu').open=false; btn.classList.add('busy'); btn.innerHTML='<span class="spinner"></span><span>Menyusun Word…</span>';
   try{
     await flushRender();
     const blob=await buildDocx();
@@ -1926,7 +1931,7 @@ $('docxBtn').addEventListener('click', async ()=>{
   }catch(err){
     console.error(err); setStatus('Gagal membuat Word: '+(err && err.message ? err.message : 'tidak diketahui'));
   }finally{
-    btn.disabled=false; btn.innerHTML=btnHtml;
+    btn.classList.remove('busy'); btn.innerHTML=btnHtml;
   }
 });
 
@@ -2049,7 +2054,7 @@ $('printBtn').addEventListener('click', async ()=>{ await flushRender(); window.
 $('saveJsonBtn').addEventListener('click', async ()=>{
   try{
     const r=await saveBlob(new Blob([JSON.stringify(state)], {type:'application/json'}), safeName()+'-proyek.json');
-    setStatus(r==='declined'?'Unduhan dibatalkan.':'Berkas proyek tersimpan. Buka lagi dengan tombol Buka proyek.');
+    setStatus(r==='declined'?'Unduhan dibatalkan.':'Berkas proyek tersimpan. Buka lagi dengan tombol Upload.');
   }catch(err){ setStatus('Gagal menyimpan: '+err.message); }
 });
 $('loadJsonBtn').addEventListener('click', ()=>$('jsonInput').click());
@@ -2059,15 +2064,15 @@ $('jsonInput').addEventListener('change', async e=>{
   catch(err){ setStatus('Berkas tidak valid: '+err.message); }
   e.target.value='';
 });
-$('resetBtn').addEventListener('click', e=>confirmClick(e.currentTarget, 'Klik lagi untuk mengosongkan', ()=>{
+$('resetBtn').addEventListener('click', e=>confirmClick(e.currentTarget, 'Yakin? Klik lagi', ()=>{
   state=defaultState(); openBabs.clear(); openBabs.add(0); syncForm(); schedule(20); queueSave(); setStatus('Semua isian dikosongkan.');
 }));
 
-/* ===================== MENU PROYEK ===================== */
-const projectMenu=$('projectMenu');
-document.addEventListener('click', e=>{ if(projectMenu.open && !projectMenu.contains(e.target)) projectMenu.open=false; });
-document.addEventListener('keydown', e=>{ if(e.key==='Escape' && projectMenu.open){ projectMenu.open=false; projectMenu.querySelector('summary').focus(); } });
-['saveJsonBtn','loadJsonBtn'].forEach(id=>$(id).addEventListener('click', ()=>{ projectMenu.open=false; }));
+/* ===================== MENU DOWNLOAD ===================== */
+const dlMenu=$('dlMenu');
+document.addEventListener('click', e=>{ if(dlMenu.open && !dlMenu.contains(e.target)) dlMenu.open=false; });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && dlMenu.open){ dlMenu.open=false; $('dlMenuBtn').focus(); } });
+['downloadBtn','docxBtn','saveJsonBtn'].forEach(id=>$(id).addEventListener('click', ()=>{ dlMenu.open=false; }));
 
 /* ===================== PEMBATAS PANEL (GESER) ===================== */
 (()=>{
