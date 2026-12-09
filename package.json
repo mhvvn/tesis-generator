@@ -1,0 +1,14 @@
+{
+  "name": "generator-tesis",
+  "version": "1.0.0",
+  "description": "Generator proposal tesis & tesis lengkap (PDF teks dan Word .docx) yang berjalan sepenuhnya di browser.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

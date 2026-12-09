@@ -1,0 +1,2131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Generator Tesis</title>
+<meta name="claude:search" content="Form generator proposal tesis dan tesis lengkap berbahasa Indonesia. Mulai dari proposal Bab I–III, lalu aktifkan Bab IV–V dengan satu sakelar; isi identitas, bab, gambar, tabel dan daftar pustaka, lihat pratinjau A4 terpaginasi dengan daftar isi otomatis, lalu unduh PDF. Mirip template skripsi atau tesis Word.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<style>
+  /*
+  VOICE: tenang dan formal, seperti meja kerja penulisan tesis.
+  IDEA: formulir di kiri, naskah cetak A4 yang benar-benar terpaginasi di kanan.
+  PICTURE: halaman-halaman tesis itu sendiri (pratinjau sesuai hasil PDF).
+  COLOUR and TYPE: kertas putih, panel krem, aksen merah bata (tampilan generator asli); naskah Times New Roman.
+  LAYOUT: dua kolom (form | pratinjau), tab di layar sempit.
+  */
+  :root{
+    --ink:#1c1b1a; --paper:#fdfcfb; --line:#e4dfd8; --accent:#8a3324; --accent-ink:#5e2118;
+    --muted:#6f6a65; --panel:#f6f3ee; --focus:#8a3324;
+    --mt:2.5cm; --mb:2.5cm; --ml:4cm; --mr:3cm; --lh:2.3;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--panel);}
+  .app{display:flex;min-height:100vh;}
+  .form-panel{width:46%;min-width:360px;max-width:660px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;height:100vh;padding:28px 24px 0;}
+  .preview-panel{flex:1;min-width:0;overflow:auto;height:100vh;background:#e9e4dc;}
+  .pv-bar{position:sticky;top:0;left:0;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 18px;background:rgba(233,228,220,.94);border-bottom:1px solid #dcd5ca;font-size:13px;color:var(--muted);}
+  .pv-bar select{width:auto;padding:5px 8px;font-size:13px;}
+  #preview{padding:26px 0 60px;display:flex;flex-direction:column;align-items:center;}
+  @media (max-width:880px){
+    .app{flex-direction:column;}
+    .form-panel,.preview-panel{width:100%;max-width:none;min-width:0;height:auto;overflow:visible;}
+    .tabs{display:flex;}
+    .form-panel.hide-mobile,.preview-panel.hide-mobile{display:none;}
+  }
+  .tabs{display:none;position:sticky;top:0;background:var(--panel);z-index:20;border-bottom:1px solid var(--line);}
+  .tabs button{flex:1;padding:14px;border:none;background:transparent;font-weight:600;color:var(--muted);cursor:pointer;font-size:15px;}
+  .tabs button.active{color:var(--accent-ink);border-bottom:2px solid var(--accent);}
+  @media (max-width:880px){ .tabs{display:flex;} .export-bar{position:static;background:none;} .form-panel{padding-bottom:24px;} }
+
+  h1.brand{font-size:21px;margin:0 0 4px;letter-spacing:.2px;}
+  p.sub{margin:0 0 22px;color:var(--muted);font-size:13.5px;line-height:1.55;}
+  .mode-card{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--accent);border-radius:10px;padding:14px 16px;margin:0 0 18px;}
+  .mode-card.on{background:#fff6f4;}
+  .mc-t{font-weight:700;font-size:14.5px;}
+  .mc-d{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
+  .switch{position:relative;flex:none;width:52px;height:30px;margin:0;cursor:pointer;}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
+  .switch .sl{position:absolute;inset:0;background:#cfc8bd;border-radius:30px;transition:background .15s;pointer-events:none;}
+  .switch .sl:before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s;}
+  .switch input:checked + .sl{background:var(--accent);}
+  .switch input:checked + .sl:before{transform:translateX(22px);}
+  .switch input:focus-visible + .sl{box-shadow:0 0 0 3px rgba(138,51,36,.3);}
+  @media (prefers-reduced-motion:reduce){.switch .sl,.switch .sl:before{transition:none;}}
+  .lock-card{border:1.5px dashed #d8cfc2;border-radius:9px;margin:12px 0;padding:14px;background:#faf8f4;text-align:center;}
+  .lock-card .lt1{font-weight:700;font-size:13.5px;}
+  .lock-card .lt2{font-size:12.5px;color:var(--muted);margin:4px 0 10px;line-height:1.5;}
+
+  .section{margin-bottom:16px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;}
+  .section > summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;background:#fff;}
+  .section > summary::-webkit-details-marker{display:none;}
+  .section > summary:after{content:"▾";color:var(--muted);transition:transform .15s;}
+  .section:not([open]) > summary:after{transform:rotate(-90deg);}
+  .section-body{padding:2px 16px 18px;}
+
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 5px;}
+  label.row-label{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);font-size:13.5px;}
+  label.row-label input{width:16px;height:16px;margin:0;}
+  input[type=text],input[type=number],textarea,select{
+    width:100%;padding:9px 10px;border:1px solid #d8d2c8;border-radius:7px;font-size:14px;
+    font-family:inherit;background:#fffdfa;color:var(--ink);
+  }
+  input:focus,textarea:focus,select:focus,button:focus-visible{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(138,51,36,.14);}
+  textarea{resize:vertical;min-height:70px;line-height:1.5;}
+  textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre;overflow-x:auto;}
+  .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;}
+  .hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
+  .hint code{background:#f1ece3;border-radius:4px;padding:0 4px;font-size:11.5px;}
+  .divider{height:1px;background:var(--line);margin:16px 0 4px;}
+  .subhead{font-size:12px;font-weight:700;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 0;}
+
+  /* bab builder */
+  .bab-card{border:1px solid #e2dccf;border-radius:9px;margin:12px 0;background:#fbfaf7;}
+  .bab-card > summary{list-style:none;cursor:pointer;padding:11px 12px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;}
+  .bab-card > summary::-webkit-details-marker{display:none;}
+  .bab-card > summary .cnt{margin-left:auto;font-weight:500;font-size:12px;color:var(--muted);}
+  .bab-body{padding:0 12px 12px;}
+  .bab-head{display:flex;align-items:center;gap:8px;}
+  .bab-head input{font-weight:700;text-transform:uppercase;}
+  .it{background:#fff;border:1px solid #ebe5da;border-radius:8px;padding:8px;margin-top:8px;}
+  .it-h2{border-left:4px solid var(--accent);}
+  .it-h3{border-left:4px solid #c99a8f;margin-left:18px;}
+  .it-bar{display:flex;align-items:center;gap:6px;}
+  .it-bar input[type=text]{padding:7px 9px;}
+  .it-h2 .it-bar input{font-weight:700;}
+  .it-h3 .it-bar input{font-weight:600;}
+  .it textarea{margin-top:6px;}
+  .tag{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;min-width:34px;}
+  .tag.fig,.tag.tbl{color:#1F497D;}
+  .grow{flex:1;}
+  .tools{display:flex;gap:3px;flex:none;}
+  .ib{border:1px solid #ddd6cb;background:#fff;border-radius:6px;width:28px;height:28px;font-size:13px;cursor:pointer;color:var(--ink);padding:0;line-height:1;}
+  .ib:hover{background:#f1ece3;}
+  .ib.del{color:#a33;}
+  .ins-row,.add-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .ins-row[hidden]{display:none;}
+  .add-row{padding-top:10px;border-top:1px dashed #e2dccf;margin-top:12px;align-items:center;}
+  .add-row .lbl{font-size:12px;color:var(--muted);margin-right:2px;}
+  .chip{border:1px solid #d8d2c8;background:#fff;border-radius:16px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--ink);}
+  .chip:hover{background:#fff1ee;border-color:var(--accent);}
+  .img-row{display:flex;gap:10px;align-items:center;margin-top:8px;}
+  .thumb{width:84px;height:62px;object-fit:contain;border:1px solid #e4dfd8;border-radius:5px;background:#faf8f4;flex:none;}
+  .thumb.ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:#aaa;}
+  .img-row input[type=file]{font-size:12px;max-width:100%;}
+  .range{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;}
+  .range input{flex:1;}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
+  .thumbs .tw{position:relative;}
+  .thumbs .tw button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#a33;font-size:11px;cursor:pointer;padding:0;}
+  .mini-btn{border:1px solid #d8d2c8;background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--ink);white-space:nowrap;}
+  .mini-btn:hover{background:#f1ece3;}
+  .mini-btn.danger{color:#a33;border-color:#e4c7c2;}
+  .add-btn{margin-top:12px;width:100%;border:1.5px dashed var(--accent);color:var(--accent-ink);background:#fff6f4;border-radius:8px;padding:10px;font-size:13.5px;font-weight:600;cursor:pointer;}
+  .add-btn:hover{background:#fdecea;}
+
+  .export-bar{position:sticky;bottom:0;background:linear-gradient(to top, var(--panel) 82%, transparent);padding:16px 0 14px;margin-top:8px;z-index:3;}
+  .btn-primary{width:100%;background:var(--accent);color:#fff;border:none;border-radius:9px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-primary:hover{background:var(--accent-ink);}
+  .btn-primary:disabled{opacity:.6;cursor:wait;}
+  .btn-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;}
+  .dl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .btn-word{width:100%;background:#fff;color:var(--accent-ink);border:1.5px solid var(--accent);border-radius:9px;padding:12px 8px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .btn-word:hover{background:#f8f4ee;}
+  .btn-word:disabled{opacity:.6;cursor:wait;}
+  .spinner.dark{border-color:rgba(0,0,0,.15);border-top-color:var(--accent);}
+  .btn-secondary{width:100%;background:#fff;border:1px solid #d8d2c8;border-radius:9px;padding:10px 8px;font-size:13px;cursor:pointer;color:var(--ink);}
+  .btn-secondary:hover{background:#f8f4ee;}
+  .btn-secondary.warn{color:#a33;}
+  .spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s;}}
+  .status-msg{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px;}
+  .status-msg button{border:none;background:none;color:var(--accent-ink);font-weight:700;text-decoration:underline;cursor:pointer;font-size:12.5px;}
+  .overlay{position:fixed;inset:0;background:rgba(28,27,26,.55);z-index:100;display:none;align-items:center;justify-content:center;}
+  .overlay.on{display:flex;}
+  .overlay .box{background:#fff;border-radius:12px;padding:22px 26px;min-width:280px;text-align:center;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);}
+  .overlay .bar{height:6px;background:#eee;border-radius:3px;margin-top:12px;overflow:hidden;}
+  .overlay .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
+  #measure{position:absolute;left:-10000px;top:0;visibility:hidden;}
+  #exportHost{position:fixed;left:0;top:0;z-index:-5;}
+
+  /* ================= HALAMAN NASKAH (A4) ================= */
+  .page{position:relative;width:210mm;height:297mm;flex:none;background:#fff;color:#000;overflow:hidden;contain:strict;
+    font-family:"Times New Roman",Tinos,"Liberation Serif",Times,serif;font-size:12pt;line-height:var(--lh);
+    box-shadow:0 2px 14px rgba(0,0,0,.18);}
+  #preview .page + .page{margin-top:22px;}
+  .exporting .page{box-shadow:none;}
+  .pc{position:absolute;top:var(--mt);bottom:var(--mb);left:var(--ml);right:var(--mr);display:flow-root;}
+  .pc > :first-child{margin-top:0 !important;}
+  .pnum{position:absolute;left:var(--ml);right:var(--mr);line-height:1;text-align:right;}
+  .pnum.v-atas{top:1.27cm;} .pnum.v-bawah{bottom:1.27cm;}
+  .pnum.h-kiri{text-align:left;} .pnum.h-tengah{text-align:center;} .pnum.h-kanan{text-align:right;}
+  .pn-sum{margin-top:12px;padding:10px 12px;border-radius:8px;background:#f6f3ee;font-size:12.5px;line-height:1.6;}
+  .pn-sum b{color:var(--accent-ink);}
+  .preset-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .p{margin:0;text-align:justify;text-indent:1.27cm;}
+  .p.ni{text-indent:0;}
+  .split,.split .lt{text-align-last:justify;}
+  .li{display:flex;text-align:justify;margin-left:.6cm;}
+  .li.l2{margin-left:1.35cm;}
+  .li.in3{margin-left:1.2cm;}
+  .li.l2.in3{margin-left:1.95cm;}
+  .li .mk{flex:none;width:.75cm;}
+  .li .lt{flex:1;min-width:0;}
+  .p.in3{margin-left:.6cm;}
+  .babt{text-align:center;font-weight:bold;margin-bottom:18pt;}
+  .babt .bt2{text-transform:uppercase;}
+  .h2{font-weight:bold;margin-top:12pt;}
+  .h3{font-weight:bold;margin-top:6pt;margin-left:.6cm;}
+  .dt{text-align:center;font-weight:bold;text-transform:uppercase;margin-bottom:18pt;}
+  .kw{margin-top:14pt;text-align:justify;}
+  .figb{margin:8pt 0 10pt;line-height:1.3;text-align:center;}
+  .figb img{display:block;margin:0 auto;width:min(var(--fw), calc((297mm - var(--mt) - var(--mb) - 3.4cm) * var(--ar)));aspect-ratio:var(--ar);}
+  .figb.lamp img{width:min(var(--fw), calc((297mm - var(--mt) - var(--mb) - 2.2cm) * var(--ar)));}
+  .figph{margin:0 auto;width:70%;height:4cm;border:1px dashed #aaa;display:flex;align-items:center;justify-content:center;color:#999;font-style:italic;font-size:11pt;}
+  .cap{color:#000;margin-top:6pt;text-align:center;line-height:1.3;}
+  .cap .cl{font-weight:bold;}
+  .cap .ct{font-style:italic;}
+  .in3.figb,.in3.tblk{margin-left:.6cm;}
+  .tblk{margin:8pt 0 10pt;}
+  .tblk .cap.top{margin:0 0 6pt;}
+  .tb{width:100%;border-collapse:collapse;font-size:11pt;line-height:1.3;}
+  .tb th,.tb td{border:.75pt solid #000;padding:2pt 5pt;vertical-align:top;text-align:left;}
+  .tb th{background:#d9d9d9;text-align:center;font-weight:bold;}
+  .toc{display:flex;align-items:flex-end;line-height:1.55;margin:1.5pt 0;position:relative;}
+  .toc a.tl{position:absolute;inset:0;display:block;z-index:1;border-radius:2px;outline:none;}
+  #preview .toc a.tl:hover{background:rgba(37,99,235,.09);}
+  #preview .toc a.tl:focus-visible{box-shadow:0 0 0 2px rgba(37,99,235,.55);}
+  #preview .page.flash{animation:pgflash 1.5s ease-out;}
+  @keyframes pgflash{0%,30%{box-shadow:0 0 0 4px rgba(37,99,235,.7);}100%{box-shadow:0 0 0 4px rgba(37,99,235,0);}}
+  .toc .tt{flex:0 1 auto;}
+  .toc .ld{flex:1 1 0;min-width:.8cm;overflow:hidden;white-space:nowrap;margin:0 3pt;}
+  .toc .pn{flex:none;min-width:.9cm;text-align:right;}
+  .toc.nb .tt{flex:1;}
+  .toc.b{font-weight:bold;}
+  .toc.l1{padding-left:.6cm;}
+  .toc.l2{padding-left:1.4cm;}
+  .toc.sp{margin-top:6pt;}
+  .empty{font-style:italic;color:#777;}
+  .pus{text-align:justify;line-height:1.5;margin-bottom:8pt;}
+  .pus.apa{padding-left:1.27cm;text-indent:-1.27cm;}
+  .lh{margin:0 0 10pt;}
+  .sig{width:7.4cm;margin-left:auto;line-height:1.5;margin-top:14pt;}
+  .sig .gap{height:1.4cm;}
+  .sig .gap.big{height:2.4cm;}
+  .full{height:100%;display:flex;flex-direction:column;line-height:1.5;}
+  .c{text-align:center;} .r{text-align:right;} .bo{font-weight:bold;} .up{text-transform:uppercase;}
+  .mt1{margin-top:10pt;} .mt2{margin-top:18pt;}
+  .idt{margin:8pt 0 8pt 1.2cm;border-collapse:collapse;}
+  .idt td{padding:0 4pt;vertical-align:top;}
+  .idt td:first-child{width:5.4cm;}
+  .sgp{display:flex;justify-content:space-between;gap:.6cm;margin:8pt -1.2cm 0;text-align:center;}
+  .sgp.one{justify-content:center;}
+  .sg{flex:1;max-width:8.4cm;}
+  .sgsp{height:2.5cm;}
+  .sgn{font-weight:bold;text-decoration:underline;}
+  .cv{align-items:center;text-align:center;}
+  .cv-title{font-weight:bold;font-size:14pt;line-height:1.6;max-width:14.5cm;}
+  .cv-jenis{font-weight:bold;font-size:14pt;margin-top:16pt;text-transform:uppercase;letter-spacing:.3px;}
+  .cv-sp{flex:1 1 0;}
+  .cv-logo{display:block;}
+  .cv-logo.ph{width:4.5cm;height:4.5cm;border:1px dashed #bbb;display:flex;align-items:center;justify-content:center;color:#aaa;font:10pt sans-serif;}
+  .exporting .cv-logo.ph{visibility:hidden;}
+  .cv-by{font-weight:bold;font-size:12pt;line-height:1.7;}
+  .cv-foot{font-weight:bold;text-transform:uppercase;line-height:1.6;}
+
+  @media print{
+    @page{size:A4;margin:0;}
+    html,body{background:#fff;}
+    .form-panel,.tabs,.pv-bar,.overlay{display:none !important;}
+    .app{display:block;}
+    .preview-panel{display:block !important;height:auto;overflow:visible;background:#fff;}
+    #preview{zoom:1 !important;padding:0;display:block;}
+    #preview .page{box-shadow:none;margin:0 !important;break-after:page;} #preview .page:last-child{break-after:auto;}
+    .cv-logo.ph{visibility:hidden;}
+  }
+</style>
+</head>
+<body>
+
+<div class="tabs" id="mobileTabs">
+  <button id="tabForm" class="active">Isi Data</button>
+  <button id="tabPreview">Pratinjau</button>
+</div>
+
+<div class="app">
+  <div class="form-panel" id="formPanel">
+    <h1 class="brand">Generator Tesis</h1>
+    <p class="sub">Susun proposal maupun tesis lengkap dalam satu tempat. Isi data di kiri; pratinjau di kanan sudah dipaginasi persis seperti hasil PDF, dan Daftar Isi, Daftar Tabel serta Daftar Gambar terisi otomatis beserta nomor halamannya. Format bawaan Times New Roman 12pt, spasi 2, margin kiri 4 cm / kanan 3 cm, dan bisa disesuaikan dengan pedoman kampus Anda di Pengaturan Format dan Penomoran Halaman.</p>
+    <div class="mode-card" id="modeCard">
+      <label class="switch" title="Aktifkan Bab IV–V"><input type="checkbox" id="fullToggle" aria-describedby="modeDesc"><span class="sl"></span></label>
+      <div class="mc-txt"><div class="mc-t" id="modeTitle">Aktifkan Bab IV–V (Tesis Lengkap)</div>
+      <div class="mc-d" id="modeDesc">Sekarang: mode Proposal, hanya Bab I–III yang diisi dan dicetak.</div></div>
+    </div>
+
+    <details class="section">
+      <summary>Pengaturan Format</summary>
+      <div class="section-body">
+        <div class="grid4">
+          <div><label>Atas (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mt" data-num></div>
+          <div><label>Bawah (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mb" data-num></div>
+          <div><label>Kiri (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.ml" data-num></div>
+          <div><label>Kanan (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mr" data-num></div>
+        </div>
+        <div class="grid2">
+          <div><label>Spasi baris isi</label>
+            <select data-field="fmt.spasi" data-num>
+              <option value="1">1</option><option value="1.15">1,15</option><option value="1.5">1,5</option><option value="2">2 (seperti contoh)</option>
+            </select></div>
+          <div><label>Label nomor induk dosen</label><input type="text" data-field="fmt.nipLabel" placeholder="NIP"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Gaya Daftar Pustaka</label>
+            <select data-field="fmt.pustaka">
+              <option value="ieee">IEEE bernomor [1] (seperti contoh)</option>
+              <option value="apa">APA, urut A–Z, indentasi gantung</option>
+            </select></div>
+          <div><label>Posisi judul tabel</label>
+            <select data-field="fmt.capTabel">
+              <option value="bawah">Di bawah tabel (seperti contoh)</option>
+              <option value="atas">Di atas tabel</option>
+            </select></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="section" id="pnSection">
+      <summary>Penomoran Halaman</summary>
+      <div class="section-body">
+        <div class="subhead">Posisi nomor</div>
+        <div class="grid2">
+          <div><label>Letak</label><select data-field="fmt.pn.pos"><option value="atas">Atas (header)</option><option value="bawah">Bawah (footer)</option></select></div>
+          <div><label>Perataan</label><select data-field="fmt.pn.align"><option value="kiri">Kiri</option><option value="tengah">Tengah</option><option value="kanan">Kanan</option></select></div>
+        </div>
+        <label>Halaman pembuka bab (BAB I, BAB II, …)</label>
+        <select data-field="fmt.pn.bab"><option value="sama">Sama seperti halaman lain</option><option value="bawah-tengah">Bawah tengah</option><option value="sembunyi">Tidak ditampilkan</option></select>
+
+        <div class="subhead">Bagian awal (Abstrak s.d. Daftar Isi)</div>
+        <div class="grid2">
+          <div><label>Format angka</label><select data-field="fmt.pn.fFmt"><option value="arab">Angka biasa: 1, 2, 3</option><option value="rk">Romawi kecil: i, ii, iii</option><option value="rb">Romawi besar: I, II, III</option></select></div>
+          <div><label>Mulai dari angka</label><input type="number" min="1" step="1" data-field="fmt.pn.fStart" data-num></div>
+        </div>
+        <div class="grid2">
+          <div><label>Halaman Cover</label><select data-field="fmt.pn.cover"><option value="skip">Tidak dihitung, tanpa nomor</option><option value="hide">Dihitung, nomor disembunyikan</option><option value="show">Dihitung, nomor ditampilkan</option></select></div>
+          <div><label>Lembar Pengesahan, Persetujuan &amp; Pernyataan</label><select data-field="fmt.pn.sign"><option value="skip">Tidak dihitung, tanpa nomor</option><option value="hide">Dihitung, nomor disembunyikan</option><option value="show">Dihitung, nomor ditampilkan</option></select></div>
+        </div>
+
+        <div class="subhead">Bagian isi (Bab I s.d. Lampiran)</div>
+        <div class="grid2">
+          <div><label>Format angka</label><select data-field="fmt.pn.bFmt"><option value="arab">Angka biasa: 1, 2, 3</option><option value="rk">Romawi kecil: i, ii, iii</option><option value="rb">Romawi besar: I, II, III</option></select></div>
+          <div><label>Urutan</label><select data-field="fmt.pn.bMode"><option value="lanjut">Melanjutkan bagian awal</option><option value="baru">Mulai baru dari angka…</option></select></div>
+        </div>
+        <div class="grid2">
+          <div><label>Mulai dari angka</label><input type="number" min="1" step="1" data-field="fmt.pn.bStart" data-num id="bStartInput"></div>
+        </div>
+
+        <div class="preset-row"><span class="hint" style="margin:0 4px 0 0;align-self:center">Pola cepat:</span>
+          <button class="chip" type="button" data-pnpreset="contoh">Seperti laporan contoh</button>
+          <button class="chip" type="button" data-pnpreset="standar">Romawi kecil + angka (umum)</button>
+        </div>
+        <div class="pn-sum" id="pnSummary">…</div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary>Halaman Sampul &amp; Identitas</summary>
+      <div class="section-body">
+        <label>Jenis Karya (tercetak di sampul)</label>
+        <input type="text" data-field="jenis" list="jenisList">
+        <datalist id="jenisList"><option value="PROPOSAL TESIS"><option value="TESIS"><option value="PROPOSAL PENELITIAN"><option value="LAPORAN PROYEK"><option value="SKRIPSI"><option value="DISERTASI"></datalist>
+
+        <label>Judul</label>
+        <textarea data-field="judul" placeholder="Contoh: Penerapan Algoritma *Random Forest* untuk Prediksi …"></textarea>
+        <div class="hint">Gunakan <code>*teks*</code> untuk huruf miring (istilah asing), seperti pada judul contoh.</div>
+
+        <label>Logo Universitas (opsional)</label>
+        <input type="file" id="logoInput" accept="image/*">
+        <div class="hint" id="logoHint">PNG/JPG, tampil di tengah sampul.</div>
+
+        <div class="grid2">
+          <div><label>Nama Penulis</label><input type="text" data-field="penulis" placeholder="Nama Lengkap"></div>
+          <div><label>NIM</label><input type="text" data-field="nim" placeholder="2412500123"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Fakultas</label><input type="text" data-field="fakultas"></div>
+          <div><label>Program Pendidikan</label><input type="text" data-field="pendidikan" placeholder="Magister"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Program Studi</label><input type="text" data-field="prodi"></div>
+          <div><label>Konsentrasi (opsional)</label><input type="text" data-field="konsentrasi"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Universitas</label><input type="text" data-field="universitas"></div>
+          <div><label>Kota</label><input type="text" data-field="kota"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Tahun (baris terakhir sampul)</label><input type="text" data-field="ta" placeholder="2025/2026 atau 2026"></div>
+          <div><label>Tanggal tanda tangan</label><input type="text" data-field="tanggal" placeholder="15 Desember 2026"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary>Lembar Pengesahan</summary>
+      <div class="section-body">
+        <label class="row-label"><input type="checkbox" data-field="incPengesahan"> Sertakan Lembar Pengesahan</label>
+        <div class="subhead">Penanda tangan kiri</div>
+        <div class="grid2">
+          <div><label>Jabatan</label><input type="text" data-field="s1a"></div>
+          <div><label>Unit</label><input type="text" data-field="s1b"></div>
+          <div><label>Nama &amp; gelar</label><input type="text" data-field="s1Nama"></div>
+          <div><label>Nomor induk</label><input type="text" data-field="s1Nip"></div>
+        </div>
+        <div class="subhead">Penanda tangan kanan</div>
+        <div class="grid2">
+          <div><label>Jabatan</label><input type="text" data-field="s2a"></div>
+          <div><label>Unit</label><input type="text" data-field="s2b"></div>
+          <div><label>Nama &amp; gelar</label><input type="text" data-field="s2Nama"></div>
+          <div><label>Nomor induk</label><input type="text" data-field="s2Nip"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary>Lembar Persetujuan Pembimbing</summary>
+      <div class="section-body">
+        <label class="row-label"><input type="checkbox" data-field="incPersetujuan"> Sertakan Lembar Persetujuan Pembimbing</label>
+        <label>Kalimat persetujuan</label>
+        <input type="text" data-field="teksSetuju">
+        <div class="grid2">
+          <div><label>Pembimbing I</label><input type="text" data-field="pb1Nama" placeholder="Prof. Dr. …, M.Kom."></div>
+          <div><label>Nomor induk Pembimbing I</label><input type="text" data-field="pb1Nip"></div>
+        </div>
+        <label class="row-label" style="margin-top:14px"><input type="checkbox" data-field="duaPembimbing"> Ada Pembimbing II</label>
+        <div class="grid2">
+          <div><label>Pembimbing II</label><input type="text" data-field="pb2Nama" placeholder="Dr. …, M.Kom."></div>
+          <div><label>Nomor induk Pembimbing II</label><input type="text" data-field="pb2Nip"></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary>Lembar Pernyataan</summary>
+      <div class="section-body">
+        <label class="row-label"><input type="checkbox" data-field="incPernyataan"> Sertakan Lembar Pernyataan</label>
+        <label>Isi pernyataan</label>
+        <textarea data-field="teksPernyataan" style="min-height:130px;"></textarea>
+        <div class="hint"><code>{jenis}</code>, <code>{pendidikan}</code>, <code>{prodi}</code> dan <code>{universitas}</code> diganti otomatis dari data identitas.</div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary>Abstrak / Abstract</summary>
+      <div class="section-body">
+        <label class="row-label"><input type="checkbox" data-field="incAbstrak"> Sertakan Abstrak (Bahasa Indonesia)</label>
+        <label>Abstrak</label>
+        <textarea data-field="abstrakId" style="min-height:120px;"></textarea>
+        <label>Kata kunci</label>
+        <input type="text" data-field="kataKunciId" placeholder="machine learning, random forest, prediksi">
+        <div class="divider"></div>
+        <label class="row-label" style="margin-top:12px"><input type="checkbox" data-field="incAbstract"> Sertakan Abstract (English)</label>
+        <label>Abstract</label>
+        <textarea data-field="abstrakEn" style="min-height:120px;"></textarea>
+        <label>Keywords</label>
+        <input type="text" data-field="kataKunciEn" placeholder="machine learning, random forest, prediction">
+      </div>
+    </details>
+
+    <details class="section">
+      <summary>Kata Pengantar</summary>
+      <div class="section-body">
+        <textarea data-field="kataPengantar" style="min-height:170px;" placeholder="Puji dan syukur ke hadirat Tuhan Yang Maha Esa …"></textarea>
+        <div class="hint">Baris kosong = paragraf baru. Baris yang diawali <code>1.</code> menjadi daftar bernomor (untuk ucapan terima kasih). Kota, tanggal, nama dan NIM ditambahkan otomatis di akhir.</div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary>Daftar Isi, Tabel &amp; Gambar</summary>
+      <div class="section-body">
+        <label class="row-label"><input type="checkbox" data-field="incDTabel"> Sertakan Daftar Tabel</label>
+        <label class="row-label"><input type="checkbox" data-field="incDGambar"> Sertakan Daftar Gambar</label>
+        <div class="hint">Daftar Isi, Daftar Tabel dan Daftar Gambar disusun otomatis lengkap dengan nomor halamannya dari judul bab, sub-bab, gambar dan tabel yang Anda isi.</div>
+      </div>
+    </details>
+
+    <details class="section" open>
+      <summary id="babSummary">Bab I – III (Proposal)</summary>
+      <div class="section-body">
+        <div class="hint">Penulisan: baris kosong = paragraf baru · <code>*miring*</code> · <code>**tebal**</code> · baris diawali <code>1.</code> <code>a.</code> atau <code>-</code> menjadi daftar · tulis <code>\*</code> untuk bintang biasa. Tabel: baris pertama = judul kolom, pisahkan kolom dengan <code>|</code> atau tempel langsung dari Excel.</div>
+        <div id="babContainer"></div>
+      </div>
+    </details>
+
+    <details class="section">
+      <summary>Daftar Pustaka</summary>
+      <div class="section-body">
+        <label>Satu referensi per baris</label>
+        <textarea data-field="pustaka" style="min-height:170px;" placeholder="L. Breiman, &quot;Random Forests,&quot; Machine Learning, vol. 45, no. 1, pp. 5–32, 2001.&#10;J. Han, M. Kamber, and J. Pei, Data Mining: Concepts and Techniques, 3rd ed. Morgan Kaufmann, 2012."></textarea>
+        <div class="hint">Gaya IEEE: urutan baris = nomor [1], [2], … (sesuai urutan sitasi). Gaya APA diurutkan A–Z otomatis. Ubah gaya di Pengaturan Format.</div>
+      </div>
+    </details>
+
+    <details class="section" id="lampSection">
+      <summary>Lampiran</summary>
+      <div class="section-body">
+        <label class="row-label"><input type="checkbox" data-field="incLampiran"> Sertakan Lampiran</label>
+        <div id="lampContainer"></div>
+      </div>
+    </details>
+
+    <div class="export-bar">
+      <div class="dl-row"><button class="btn-primary" id="downloadBtn"><span>Unduh PDF</span></button>
+      <button class="btn-word" id="docxBtn" title="Dokumen Word asli (.docx): teks bisa disunting, Daftar Isi tertaut"><span>Unduh Word (.docx)</span></button></div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="printBtn" title="Teks tajam dan bisa disalin; pilih Simpan sebagai PDF di dialog cetak">Cetak / Simpan PDF (browser)</button>
+        <button class="btn-secondary" id="saveJsonBtn">Simpan proyek (.json)</button>
+        <button class="btn-secondary" id="loadJsonBtn">Buka proyek (.json)</button>
+        <button class="btn-secondary" id="exampleBtn">Isi contoh data</button>
+      </div>
+      <button class="btn-secondary warn" id="resetBtn" style="margin-top:8px;">Kosongkan semua</button>
+      <input type="file" id="jsonInput" accept="application/json,.json" hidden>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+  </div>
+
+  <div class="preview-panel" id="previewPanel">
+    <div class="pv-bar">
+      <span id="pageInfo">Menyusun halaman…</span>
+      <select id="zoomSel" aria-label="Perbesaran pratinjau">
+        <option value="fit">Pas lebar</option><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option>
+      </select>
+    </div>
+    <div id="preview"></div>
+  </div>
+</div>
+
+<div id="measure"></div>
+<div id="exportHost"></div>
+<div class="overlay" id="overlay"><div class="box"><div id="ovText">Membuat PDF…</div><div class="bar"><i id="ovBar"></i></div></div></div>
+
+<!-- jsPDF disertakan di folder vendor/ agar bisa dipakai tanpa internet; CDN hanya cadangan -->
+<script src="vendor/jspdf/jspdf.umd.min.js"></script>
+<script>window.jspdf || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>');</script>
+<script>
+{
+/* ===================== MODE ===================== */
+// Satu aplikasi: state.fullTesis=false -> Proposal (Bab I–III); true -> Tesis lengkap (Bab I–V + tambahan)
+const CFG = { key:'generator-proposal-dan-tesis-v2', oldKeys:[['generator-proposal-tesis-v1',false],['generator-tesis-lengkap-v1',true]], propBabs:3, coreBabs:5 };
+const MODEDEF = {
+  prop:{ jenis:'PROPOSAL TESIS', setuju:'Telah disetujui untuk diajukan pada Seminar Proposal Tesis' },
+  tes: { jenis:'TESIS',          setuju:'Telah disetujui untuk mengikuti Ujian Tesis' }
+};
+
+/* ===================== STATE ===================== */
+const H2 = j => ({t:'h2', judul:j});
+const H3 = j => ({t:'h3', judul:j});
+const P  = (text='') => ({t:'p', text});
+function defaultBabs(){
+  const babs = [
+    {judul:'PENDAHULUAN', items:[H2('Latar Belakang'),P(),H2('Rumusan Masalah'),P(),H2('Ruang Lingkup Penelitian'),P(),H2('Tujuan Penelitian'),P(),H2('Manfaat Penelitian'),P()]},
+    {judul:'LANDASAN TEORI', items:[H2('Kajian Pustaka'),P(),H2('Penelitian Terdahulu'),P(),H2('Kerangka Pemikiran'),P()]},
+    {judul:'METODOLOGI PENELITIAN', items:[H2('Lokasi Penelitian'),P(),H2('Tahapan Penelitian'),P(),H2('Desain yang Diusulkan'),P(),H2('Jadwal Penelitian'),P()]},
+  ];
+  babs.push({judul:'ANALISA DAN PEMBAHASAN', items:[H2('Hasil Implementasi'),P(),H2('Pengujian'),P(),H2('Pembahasan'),P()]});
+  babs.push({judul:'PENUTUP', items:[H2('Kesimpulan'),P(),H2('Saran'),P()]});
+  return babs;
+}
+// Pola nomor halaman. Bawaan = seperti laporan contoh: kanan atas, cover & lembar tanda tangan tidak dihitung,
+// Abstrak = 1, bagian isi melanjutkan.
+function defaultPn(){ return {pos:'atas', align:'kanan', bab:'sama', fFmt:'arab', fStart:1, cover:'skip', sign:'skip', bFmt:'arab', bMode:'lanjut', bStart:1}; }
+const PN_PRESETS = {
+  contoh:  {fFmt:'arab', fStart:1, cover:'skip', sign:'skip', bFmt:'arab', bMode:'lanjut', bStart:1},
+  standar: {fFmt:'rk',   fStart:1, cover:'hide', sign:'show', bFmt:'arab', bMode:'baru',   bStart:1}
+};
+function fmtNum(n, f){ n=Math.floor(n); if(!(n>=1)) return f==='arab' ? String(n) : ''; return f==='rk' ? romanize(n) : f==='rb' ? ROMAN(n) : String(n); }
+function defaultState(){
+  return {
+    v:2, fullTesis:false,
+    fmt:{mt:2.5, mb:2.5, ml:4, mr:3, spasi:2, pustaka:'ieee', capTabel:'bawah', nipLabel:'NIP', pn:defaultPn()},
+    jenis:MODEDEF.prop.jenis, logo:null, logoAr:1,
+    judul:'', penulis:'', nim:'',
+    fakultas:'Fakultas Ilmu Komputer', pendidikan:'Magister', prodi:'Teknik Informatika', konsentrasi:'Sains Data',
+    universitas:'Universitas Contoh Jakarta', kota:'Jakarta', ta:'2025/2026', tanggal:'',
+    incPengesahan:false,
+    s1a:'Dekan', s1b:'Fakultas Ilmu Komputer', s1Nama:'', s1Nip:'',
+    s2a:'Ketua', s2b:'Program Studi Magister Teknik Informatika', s2Nama:'', s2Nip:'',
+    incPersetujuan:true,
+    teksSetuju: MODEDEF.prop.setuju,
+    pb1Nama:'', pb1Nip:'', duaPembimbing:true, pb2Nama:'', pb2Nip:'',
+    incPernyataan:true,
+    teksPernyataan:'Menyatakan bahwa {jenis} ini merupakan karya tulis saya sendiri dan bukan merupakan tiruan, salinan, atau duplikat dari {jenis} yang telah dipergunakan untuk mendapatkan gelar {pendidikan} {prodi} baik di lingkungan {universitas} maupun di universitas lain, serta belum pernah dipublikasikan.\n\nPernyataan ini dibuat dengan penuh kesadaran dan rasa tanggung jawab, serta bersedia menerima sanksi jika pernyataan di atas tidak benar.',
+    incAbstrak:false, abstrakId:'', kataKunciId:'',
+    incAbstract:false, abstrakEn:'', kataKunciEn:'',
+    kataPengantar:'',
+    incDTabel:true, incDGambar:true,
+    babs:defaultBabs(),
+    pustaka:'',
+    incLampiran:false,
+    lampiran:[{judul:'', isi:'', imgs:[]}]
+  };
+}
+let state = defaultState();
+const activeBabs = () => state.fullTesis ? state.babs : state.babs.slice(0, CFG.propBabs);
+
+/* ===================== UTIL ===================== */
+const $ = id => document.getElementById(id);
+function romanize(num){
+  const map=[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']];
+  let r=''; for(const [v,s] of map){ while(num>=v){ r+=s; num-=v; } } return r;
+}
+const ROMAN = n => romanize(n).toUpperCase();
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+const titleCase = s => String(s||'').toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+function getPath(o, path){ return path.split('.').reduce((a,k)=> a==null ? undefined : a[k], o); }
+function setPath(o, path, val){
+  const ks = path.split('.'); let a = o;
+  for(let i=0;i<ks.length-1;i++) a = a[ks[i]];
+  a[ks[ks.length-1]] = val;
+}
+let statusTimer = null;
+function setStatus(msg, html){
+  const el = $('statusMsg');
+  if(html) el.innerHTML = msg; else el.textContent = msg;
+  clearTimeout(statusTimer);
+  if(msg) statusTimer = setTimeout(()=>{ el.textContent=''; }, 9000);
+}
+// Klik dua kali untuk konfirmasi (alert/confirm tidak tersedia di semua lingkungan)
+function confirmClick(btn, label, fn){
+  if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent = btn.dataset.orig; fn(); return; }
+  btn.dataset.orig = btn.textContent; btn.dataset.armed = '1'; btn.textContent = label;
+  setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent = btn.dataset.orig; } }, 3500);
+}
+
+/* ---------- markup ringan: *miring*, **tebal** ---------- */
+function tokenize(s){
+  const toks=[]; let b=false, it=false, word=[], buf='';
+  const seg = ()=>{ if(buf){ word.push({t:buf,b,i:it}); buf=''; } };
+  const end = ()=>{ seg(); if(word.length){ toks.push(word); word=[]; } };
+  for(let k=0;k<s.length;k++){
+    const c = s[k];
+    if(c==='\\' && s[k+1]==='*'){ buf+='*'; k++; continue; }
+    if(c==='*'){ seg(); if(s[k+1]==='*'){ b=!b; k++; } else it=!it; continue; }
+    if(c===' '||c==='\n'||c==='\t'||c==='\r'){ end(); continue; }
+    buf += c;
+  }
+  end(); return toks;
+}
+function segHtml(g){ let h=esc(g.t); if(g.i) h='<i>'+h+'</i>'; if(g.b) h='<b>'+h+'</b>'; return h; }
+const toksHtml = toks => toks.map(w=>w.map(segHtml).join('')).join(' ');
+const inline = s => toksHtml(tokenize(String(s||'')));
+
+/* teks → blok paragraf / butir daftar */
+const RE_NUM=/^(\d{1,3})[.)]\s+/, RE_ALPHA=/^([a-z])[.)]\s+/, RE_BUL=/^[-•]\s+/;
+function textBlocks(text, ind, extraCls){
+  const out=[]; if(!text || !text.trim()) return out;
+  let hadNum=false;
+  for(const para of text.replace(/\r/g,'').split(/\n\s*\n/)){
+    let cur=null;
+    const flush=()=>{ if(cur){ out.push(cur); cur=null; } };
+    for(const ln of para.split('\n')){
+      const t=ln.trim(); if(!t) continue;
+      let m;
+      if((m=t.match(RE_NUM))){ flush(); hadNum=true; cur={k:'para',v:'li',lv:1,mk:m[1]+'.',src:t.slice(m[0].length)}; }
+      else if((m=t.match(RE_ALPHA))){ flush(); cur={k:'para',v:'li',lv:hadNum?2:1,mk:m[1]+'.',src:t.slice(m[0].length)}; }
+      else if((m=t.match(RE_BUL))){ flush(); cur={k:'para',v:'li',lv:hadNum?2:1,mk:'•',src:t.slice(m[0].length)}; }
+      else if(cur){ cur.src += ' '+t; }
+      else { cur={k:'para',v:'p',src:t}; hadNum=false; }
+    }
+    flush();
+  }
+  out.forEach(b=>{ b.toks=tokenize(b.src); b.ind=ind||''; b.cls=extraCls||''; delete b.src; });
+  return out.filter(b=>b.toks.length);
+}
+function parseTable(data){
+  const lines=String(data||'').replace(/\r/g,'').split('\n').filter(l=>l.trim());
+  if(!lines.length) return null;
+  const useTab = lines.some(l=>l.includes('\t'));
+  let rows = lines.map(l=>{
+    let cells = useTab ? l.split('\t') : l.split('|');
+    if(!useTab){ if(cells.length>1 && !cells[0].trim()) cells.shift(); if(cells.length>1 && !cells[cells.length-1].trim()) cells.pop(); }
+    return cells.map(c=>c.trim());
+  }).filter(r=>!r.every(c=>/^:?-{2,}:?$/.test(c) || c===''));
+  if(!rows.length) return null;
+  const n = Math.max(...rows.map(r=>r.length));
+  rows = rows.map(r=>{ while(r.length<n) r.push(''); return r; });
+  return {head:rows[0], rows:rows.slice(1)};
+}
+const subst = s => String(s||'')
+  .replace(/\{jenis\}/g, titleCase(state.jenis))
+  .replace(/\{pendidikan\}/g, state.pendidikan||'')
+  .replace(/\{prodi\}/g, state.prodi||'')
+  .replace(/\{universitas\}/g, state.universitas||'');
+
+/* ===================== PENYUSUN BLOK ===================== */
+const BR = zone => ({k:'break', zone});
+const HB = (html, o={}) => Object.assign({k:'html', html}, o);
+const DOTS = '. '.repeat(160);
+function tocLine(html, num, cls, target){
+  if(num===null) return HB(`<span class="tt">${html}</span>`, {cls:'toc nb '+(cls||''), target});
+  return HB(`<span class="tt">${html}</span><span class="ld">${DOTS}</span><span class="pn">${esc(num)}</span>`, {cls:'toc '+(cls||''), target});
+}
+function itemLabels(bab, bi){
+  const no=bi+1; let n2=0,n3=0,nf=0,nt=0;
+  return bab.items.map(it=>{
+    if(it.t==='h2'){ n2++; n3=0; return `${no}.${n2}`; }
+    if(it.t==='h3'){ n3++; return `${no}.${n2}.${n3}`; }
+    if(it.t==='img'){ nf++; return `Gambar ${no}.${nf}`; }
+    if(it.t==='tbl'){ nt++; return `Tabel ${no}.${nt}`; }
+    return 'Teks';
+  });
+}
+const capHtml = (lab, t) => `<span class="cl">${lab}</span> <span class="ct">${inline(t)}</span>`;
+function imgStyle(src, ar, w){ return `style="--fw:${w}%;--ar:${(+ar||1.333).toFixed(4)}" src="${src}"`; }
+
+function buildBody(){
+  const B=[], toc=[], figs=[], tbls=[];
+  activeBabs().forEach((bab, bi)=>{
+    const R=ROMAN(bi+1), mark='bab'+bi;
+    B.push(BR('body'));
+    B.push(HB(`<div class="bt1">BAB ${R}</div><div class="bt2">${inline(bab.judul)||'&nbsp;'}</div>`, {cls:'babt', mark, keep:true}));
+    toc.push({html:'BAB '+R, mark, cls:'b sp'});
+    toc.push({html:`<span class="up">${inline(bab.judul)}</span>`, mark, cls:'b'});
+    const labs = itemLabels(bab, bi);
+    let ind='';
+    bab.items.forEach((it, ii)=>{
+      const lab = labs[ii], m = `b${bi}i${ii}`;
+      if(it.t==='h2'){
+        ind='';
+        B.push(HB(`${lab}. ${inline(it.judul)}`, {cls:'h2', mark:m, keep:true}));
+        toc.push({html:`${lab} ${inline(it.judul)}`, mark:m, cls:'l1'});
+      } else if(it.t==='h3'){
+        ind='in3';
+        B.push(HB(`${lab}. ${inline(it.judul)}`, {cls:'h3', mark:m, keep:true}));
+        toc.push({html:`${lab} ${inline(it.judul)}`, mark:m, cls:'l2'});
+      } else if(it.t==='p'){
+        B.push(...textBlocks(it.text, ind));
+      } else if(it.t==='img'){
+        const body = it.src ? `<img ${imgStyle(it.src, it.ar, it.w||80)} alt="">` : `<div class="figph">(gambar belum diunggah)</div>`;
+        B.push(HB(`${body}<div class="cap">${capHtml(lab, it.cap)}</div>`, {cls:'figb '+ind, mark:m}));
+        figs.push({html:`${lab.toUpperCase()} ${inline(it.cap)}`, mark:m});
+      } else if(it.t==='tbl'){
+        const pt = parseTable(it.data) || {head:['(isi tabel belum diisi)'], rows:[]};
+        B.push({k:'table', head:pt.head, rows:pt.rows, cap:capHtml(lab, it.cap), mark:m, ind, first:true});
+        tbls.push({html:`${lab.toUpperCase()} ${inline(it.cap)}`, mark:m});
+      }
+    });
+  });
+
+  // Daftar Pustaka
+  B.push(BR('body'));
+  B.push(HB('Daftar Pustaka', {cls:'dt', mark:'pustaka', keep:true}));
+  toc.push({html:'DAFTAR PUSTAKA', mark:'pustaka', cls:'b sp'});
+  let refs = String(state.pustaka||'').split('\n').map(s=>s.trim()).filter(Boolean).map(s=>s.replace(/^\[\d+\]\s*/,''));
+  if(!refs.length) B.push(HB('Belum ada referensi.', {cls:'empty'}));
+  else if(state.fmt.pustaka==='apa'){
+    refs.sort((a,b)=>a.replace(/[^\p{L}\p{N}]/gu,'').localeCompare(b.replace(/[^\p{L}\p{N}]/gu,''),'id'));
+    refs.forEach(r=>B.push(HB(inline(r), {cls:'pus apa'})));
+  } else refs.forEach((r,i)=>B.push(HB(`[${i+1}] ${inline(r)}`, {cls:'pus'})));
+
+  // Lampiran
+  if(state.incLampiran && state.lampiran.length){
+    B.push(BR('body'));
+    B.push(HB('Lampiran', {cls:'dt', mark:'lamp', keep:true}));
+    toc.push({html:'LAMPIRAN', mark:'lamp', cls:'b sp'});
+    state.lampiran.forEach((l, li)=>{
+      if(li>0) B.push(BR('body'));
+      const m='lamp'+li;
+      B.push(HB(`Lampiran ${li+1} ${inline(l.judul)}`, {cls:'lh', mark:m, keep:true}));
+      toc.push({html:`Lampiran ${li+1} ${inline(l.judul)}`, mark:m, cls:'l1'});
+      B.push(...textBlocks(l.isi, '', ''));
+      (l.imgs||[]).forEach(im=>B.push(HB(`<img ${imgStyle(im.src, im.ar, 100)} alt="">`, {cls:'figb lamp'})));
+    });
+  }
+  return {B, toc, figs, tbls};
+}
+
+function idTable(rows){
+  return `<table class="idt">${rows.filter(r=>String(r[1]||'').trim()).map(([k,v])=>`<tr><td>${k}</td><td>: ${esc(v)}</td></tr>`).join('')}</table>`;
+}
+function sigBlock(l1, l2, nama, nip){
+  const lab = esc(state.fmt.nipLabel||'NIP');
+  return `<div class="sg"><div>${esc(l1)}</div><div>${esc(l2)||'&nbsp;'}</div><div class="sgsp"></div>
+    <div class="sgn">( ${esc(nama)||'.................................'} )</div><div class="bo">${lab}: ${esc(nip)}</div></div>`;
+}
+const fakShort = () => String(state.fakultas||'').replace(/^fakultas\s+/i,'');
+const progLineOf = o => `Program Studi ${[o.pendidikan,o.prodi].filter(Boolean).join(' ')}`;
+const progLine = () => progLineOf(state);
+const tglLine = () => `${esc(state.kota)}, ${esc(state.tanggal)||'..............................'}`;
+
+function coverHtml(){
+  const s=state;
+  let logo;
+  if(s.logo){
+    const ar=+s.logoAr||1;
+    logo = `<img class="cv-logo" src="${s.logo}" style="${ar>=1?`width:4.6cm;height:${(4.6/ar).toFixed(3)}cm`:`height:4.6cm;width:${(4.6*ar).toFixed(3)}cm`}" alt="">`;
+  } else logo = '<div class="cv-logo ph">LOGO</div>';
+  const foot=[s.fakultas, progLine(), s.konsentrasi?`Konsentrasi ${s.konsentrasi}`:'', s.universitas, s.kota, s.ta]
+    .filter(x=>String(x).trim()).map(x=>`<div>${esc(x)}</div>`).join('');
+  return `<div class="cv-sp" style="flex-grow:.25"></div>
+    <div class="cv-title">${inline(s.judul)||'Judul Belum Diisi'}</div>
+    <div class="cv-jenis">${esc(s.jenis)}</div>
+    <div class="cv-sp"></div>${logo}<div class="cv-sp"></div>
+    <div class="cv-by"><div>DISUSUN OLEH:</div><div>${esc(s.penulis)||'Nama Penulis'}</div><div>NIM : ${esc(s.nim)}</div></div>
+    <div class="cv-sp" style="flex-grow:.6"></div>
+    <div class="cv-foot">${foot}</div><div class="cv-sp" style="flex-grow:.25"></div>`;
+}
+function pengesahanHtml(){
+  const s=state;
+  return `<div class="c bo">${esc(s.universitas)}</div>
+    <div class="c bo up mt2">Lembar Pengesahan ${esc(s.jenis)}</div>
+    <div class="c bo mt2">${inline(s.judul)||'Judul Belum Diisi'}</div>
+    <div class="c">Disusun Oleh:</div>
+    ${idTable([['NIM',s.nim],['Nama',s.penulis],['Fakultas',fakShort()],['Program Pendidikan',s.pendidikan],['Program Studi',s.prodi],['Konsentrasi',s.konsentrasi]])}
+    <div class="c mt2">Disahkan Oleh :</div>
+    <div class="r mt1">${tglLine()}</div>
+    <div class="sgp">${sigBlock(s.s1a,s.s1b,s.s1Nama,s.s1Nip)}${sigBlock(s.s2a,s.s2b,s.s2Nama,s.s2Nip)}</div>`;
+}
+function persetujuanHtml(){
+  const s=state, two=s.duaPembimbing;
+  const lines=[s.teksSetuju, s.fakultas, progLine(), s.konsentrasi?`Konsentrasi ${s.konsentrasi}`:''].filter(x=>String(x).trim());
+  return `<div class="c bo">${esc(s.universitas)}</div>
+    <div class="c bo up mt2">Lembar Persetujuan Pembimbing</div>
+    <div class="c bo mt2">${inline(s.judul)||'Judul Belum Diisi'}</div>
+    <div class="c">Disusun Oleh:</div>
+    ${idTable([['NIM',s.nim],['Nama',s.penulis]])}
+    <div class="c mt1" style="line-height:1.9">${lines.map(esc).join('<br>')}</div>
+    <div class="c mt2">Disetujui Oleh:</div>
+    <div class="r mt1">${tglLine()}</div>
+    <div class="sgp${two?'':' one'}">${sigBlock(two?'Pembimbing I':'Pembimbing','',s.pb1Nama,s.pb1Nip)}${two?sigBlock('Pembimbing II','',s.pb2Nama,s.pb2Nip):''}</div>`;
+}
+
+function buildFront(PN, body){
+  const s=state, F=[];
+  F.push(BR('cover')); F.push(HB(coverHtml(), {cls:'full cv', mark:'cover'}));
+  if(s.incPengesahan){ F.push(BR('sign')); F.push(HB(pengesahanHtml(), {cls:'full', mark:'sah'})); }
+  if(s.incPersetujuan){ F.push(BR('sign')); F.push(HB(persetujuanHtml(), {cls:'full', mark:'setuju'})); }
+  if(s.incPernyataan){
+    F.push(BR('sign'));
+    F.push(HB(`<div class="c bo up">Lembar Pernyataan</div><div class="c bo mt2">${inline(s.judul)||'Judul Belum Diisi'}</div><div class="c">Disusun Oleh:</div>
+      ${idTable([['NIM',s.nim],['Nama',s.penulis],['Fakultas',fakShort()],['Program Pendidikan',s.pendidikan],['Program Studi',s.prodi],['Konsentrasi',s.konsentrasi]])}`, {cls:'', mark:'nyata', keep:true, style:'line-height:1.5'}));
+    F.push(...textBlocks(subst(s.teksPernyataan)));
+    F.push(HB(`<div>${tglLine()}</div><div class="gap big"></div><div>${esc(s.penulis)||'Nama Penulis'}</div><div>NIM: ${esc(s.nim)}</div>`, {cls:'sig'}));
+  }
+  if(s.incAbstrak){
+    F.push(BR('front')); F.push(HB('Abstrak', {cls:'dt', mark:'abs', keep:true}));
+    F.push(...textBlocks(s.abstrakId, '', 'abs'));
+    F.push(HB(`Kata kunci: <i>${esc(s.kataKunciId)}</i>`, {cls:'kw'}));
+  }
+  if(s.incAbstract){
+    F.push(BR('front')); F.push(HB('Abstract', {cls:'dt', mark:'abst', keep:true}));
+    F.push(...textBlocks(s.abstrakEn));
+    F.push(HB(`Keywords: <i>${esc(s.kataKunciEn)}</i>`, {cls:'kw'}));
+  }
+  F.push(BR('front')); F.push(HB('Kata Pengantar', {cls:'dt', mark:'kp', keep:true}));
+  F.push(...textBlocks(s.kataPengantar));
+  F.push(HB(`<div>${tglLine()}</div><div class="gap"></div><div>${esc(s.penulis)||'Nama Penulis'}</div><div>NIM : ${esc(s.nim)}</div>`, {cls:'sig'}));
+  if(s.incDTabel){
+    F.push(BR('front')); F.push(HB('Daftar Tabel', {cls:'dt', mark:'dtab', keep:true}));
+    if(!body.tbls.length) F.push(HB('Belum ada tabel.', {cls:'empty'}));
+    body.tbls.forEach(t=>F.push(tocLine(t.html, PN(t.mark), '', t.mark)));
+  }
+  if(s.incDGambar){
+    F.push(BR('front')); F.push(HB('Daftar Gambar', {cls:'dt', mark:'dgam', keep:true}));
+    if(!body.figs.length) F.push(HB('Belum ada gambar.', {cls:'empty'}));
+    body.figs.forEach(t=>F.push(tocLine(t.html, PN(t.mark), '', t.mark)));
+  }
+  F.push(BR('front')); F.push(HB('Daftar Isi', {cls:'dt', mark:'dis', keep:true}));
+  const pn=s.fmt.pn, cN = m => pn.cover==='skip' ? null : PN(m), sN = m => pn.sign==='skip' ? null : PN(m);
+  F.push(tocLine('COVER', cN('cover'), '', 'cover'));
+  if(s.incPengesahan) F.push(tocLine(`LEMBAR PENGESAHAN ${esc(String(s.jenis).toUpperCase())}`, sN('sah'), '', 'sah'));
+  if(s.incPersetujuan) F.push(tocLine('LEMBAR PERSETUJUAN PEMBIMBING', sN('setuju'), '', 'setuju'));
+  if(s.incPernyataan) F.push(tocLine('LEMBAR PERNYATAAN', sN('nyata'), '', 'nyata'));
+  const fm=[[s.incAbstrak,'ABSTRAK','abs'],[s.incAbstract,'ABSTRACT','abst'],[true,'KATA PENGANTAR','kp'],[s.incDTabel,'DAFTAR TABEL','dtab'],[s.incDGambar,'DAFTAR GAMBAR','dgam'],[true,'DAFTAR ISI','dis']];
+  fm.forEach(([on,t,m])=>{ if(on) F.push(tocLine(t, PN(m), 'b', m)); });
+  // baris "BAB X" selalu satu halaman dengan judul babnya
+  body.toc.forEach(e=>{ const t=tocLine(e.html, PN(e.mark), e.cls, e.mark); if(/^BAB /.test(e.html)) t.keep=true; F.push(t); });
+  return F;
+}
+
+/* ===================== MESIN PAGINASI ===================== */
+function paraHtml(b, toks, cont){
+  const h = toksHtml(toks);
+  return b.v==='li' ? `<span class="mk">${cont?'':esc(b.mk)}</span><span class="lt">${h}</span>` : h;
+}
+function paraClass(b, cont){
+  const base = b.v==='li' ? `li l${b.lv}` : 'p'+(cont?' ni':'');
+  return [base, b.ind, b.cls].filter(Boolean).join(' ');
+}
+function tableHtml(b, rows, last){
+  const capTop = state.fmt.capTabel==='atas';
+  const cap = `<div class="cap${capTop?' top':''}">${b.cap}</div>`;
+  const head = `<tr>${b.head.map(c=>`<th>${inline(c)}</th>`).join('')}</tr>`;
+  const body = rows.map(r=>`<tr>${r.map(c=>`<td>${inline(c)}</td>`).join('')}</tr>`).join('');
+  return `${capTop&&b.first?cap:''}<table class="tb"><thead>${head}</thead><tbody>${body}</tbody></table>${!capTop&&last?cap:''}`;
+}
+function mkEl(b){
+  const d=document.createElement('div');
+  if(b.k==='para'){ d.className=paraClass(b,b.cont); d.innerHTML=paraHtml(b,b.toks,b.cont); }
+  else if(b.k==='table'){ d.className='tblk'+(b.ind?' '+b.ind:''); d.innerHTML=tableHtml(b,b.rows,true); }
+  else { d.className=b.cls||''; d.innerHTML=b.html; if(b.style) d.style.cssText=b.style; }
+  if(b.mark) d.dataset.mark=b.mark;
+  if(b.target) d.dataset.target=b.target;
+  return d;
+}
+
+function layout(blocks, host){
+  const pages=[]; let pc=null, bot=0, keep=[], zone='front';
+  function newPage(z){
+    if(z) zone=z;
+    const pg=document.createElement('div'); pg.className='page';
+    const c=document.createElement('div'); c.className='pc'; pg.appendChild(c);
+    host.appendChild(pg); pages.push({el:pg, zone});
+    pc=c; bot=c.getBoundingClientRect().bottom; keep=[];
+  }
+  const fits = el => el.getBoundingClientRect().bottom <= bot + 0.5;
+
+  function fitPara(el, b){
+    let lo=1, hi=b.toks.length-1, best=0;
+    while(lo<=hi){
+      const mid=(lo+hi)>>1;
+      el.innerHTML=paraHtml(b, b.toks.slice(0,mid), b.cont);
+      if(fits(el)){ best=mid; lo=mid+1; } else hi=mid-1;
+    }
+    if(best) el.innerHTML=paraHtml(b, b.toks.slice(0,best), b.cont);
+    return best;
+  }
+  function fitTable(el, b){
+    let lo=1, hi=b.rows.length-1, best=0;
+    while(lo<=hi){
+      const mid=(lo+hi)>>1;
+      el.innerHTML=tableHtml(b, b.rows.slice(0,mid), false);
+      if(fits(el)){ best=mid; lo=mid+1; } else hi=mid-1;
+    }
+    if(best) el.innerHTML=tableHtml(b, b.rows.slice(0,best), false);
+    return best;
+  }
+  function place(b, fresh){
+    const el=mkEl(b); pc.appendChild(el);
+    if(fits(el)){ keep = b.keep ? keep.concat(el) : []; return; }
+    if(b.k==='para' && b.toks.length>1){
+      const n=fitPara(el, b);
+      if(n>0){
+        const lh=parseFloat(getComputedStyle(el).lineHeight)||20;
+        const oneLine = el.getBoundingClientRect().height < lh*1.6;
+        if(!oneLine || fresh){
+          el.classList.add('split'); keep=[];
+          newPage(); place(Object.assign({}, b, {toks:b.toks.slice(n), cont:true, mark:null}), true); return;
+        }
+      }
+    }
+    if(b.k==='table' && b.rows.length>1){
+      const n=fitTable(el, b);
+      if(n>0){ keep=[]; newPage(); place(Object.assign({}, b, {rows:b.rows.slice(n), first:false, mark:null}), true); return; }
+    }
+    if(fresh || pc.childNodes.length===1){ keep = b.keep ? keep.concat(el) : []; return; }  // terlalu besar: biarkan
+    el.remove();
+    let carry = keep.length < pc.childNodes.length ? keep : [];
+    carry.forEach(k=>k.remove());
+    newPage(); carry.forEach(k=>pc.appendChild(k)); keep=carry.slice();
+    place(b, true);
+  }
+  for(const b of blocks){
+    if(b.k==='break'){ if(!pc || pc.childNodes.length) newPage(b.zone); else { zone=b.zone; pages[pages.length-1].zone=b.zone; } continue; }
+    if(!pc) newPage();
+    place(b, false);
+  }
+  pages.forEach((p,i)=>{ p.marks={}; p.el.querySelectorAll('[data-mark]').forEach(e=>{ p.marks[e.dataset.mark]=true; }); });
+  return pages;
+}
+function markIndex(pages){
+  const m={}; pages.forEach((p,i)=>{ for(const k in p.marks) if(!(k in m)) m[k]=i; }); return m;
+}
+
+/* ===================== RENDER ===================== */
+let renderTimer=null, rendering=false, again=false, lastPages=0, lastRender=null;
+function schedule(ms=350){ clearTimeout(renderTimer); renderTimer=setTimeout(render, ms); }
+function applyVars(){
+  const f=state.fmt, r=document.documentElement.style;
+  const cm = (v,d) => (isFinite(+v) && +v>0 ? +v : d) + 'cm';
+  r.setProperty('--mt', cm(f.mt,2.5)); r.setProperty('--mb', cm(f.mb,2.5));
+  r.setProperty('--ml', cm(f.ml,4));   r.setProperty('--mr', cm(f.mr,3));
+  r.setProperty('--lh', String((+f.spasi||2)*1.15));
+}
+function render(){
+  if(rendering){ again=true; return; }
+  rendering=true;
+  try{
+    applyVars();
+    const host=$('measure'); host.innerHTML='';
+    const mk=()=>{ const d=document.createElement('div'); host.appendChild(d); return d; };
+    const body=buildBody();
+    const bp=layout(body.B, mk());
+    const bm=markIndex(bp);
+    const pn=state.fmt.pn;
+    // fl/bl: label untuk Daftar Isi; fv/bv: apakah nomor dicetak di halaman itu
+    const number = fp => {
+      let k=(+pn.fStart||1)-1; const fl=[], fv=[];
+      fp.forEach(p=>{
+        const mode = p.zone==='cover' ? pn.cover : p.zone==='sign' ? pn.sign : 'show';
+        if(mode==='skip'){ fl.push(''); fv.push(false); return; }
+        k++; fl.push(fmtNum(k, pn.fFmt)); fv.push(mode==='show');
+      });
+      const start = pn.bMode==='baru' ? (+pn.bStart||1) : k+1;
+      return {fl, fv, bl: bp.map((_,i)=>fmtNum(start+i, pn.bFmt))};
+    };
+    let fp=layout(buildFront(()=> '000', body), mk());
+    for(let pass=0; pass<2; pass++){
+      const fm=markIndex(fp), N=number(fp);
+      const PN = mark => mark in fm ? N.fl[fm[mark]] : (mark in bm ? N.bl[bm[mark]] : '');
+      const fp2=layout(buildFront(PN, body), mk());
+      const same = fp2.length===fp.length; fp=fp2;
+      if(same) break;
+    }
+    const N=number(fp);
+    { const fmF=markIndex(fp); lastRender={fm:fmF, fpLen:fp.length, PN: m => m in fmF ? N.fl[fmF[m]] : (m in bm ? N.bl[bm[m]] : '')}; }
+    const all=[...fp.map((p,i)=>[p, N.fv[i]?N.fl[i]:'', false]), ...bp.map((p,i)=>[p, N.bl[i], Object.keys(p.marks).some(m=>/^bab\d+$/.test(m))])];
+    all.forEach(([p,lab,babOpen])=>{
+      if(!lab) return;
+      let v=pn.pos, h=pn.align;
+      if(babOpen && pn.bab==='sembunyi') return;
+      if(babOpen && pn.bab==='bawah-tengah'){ v='bawah'; h='tengah'; }
+      const d=document.createElement('div'); d.className=`pnum v-${v} h-${h}`; d.textContent=lab; p.el.appendChild(d);
+    });
+    pnSummary(fp, bp, N);
+    linkToc(all.map(([p])=>p), fp, body);
+    const panel=$('previewPanel'), st=panel.scrollTop;
+    $('preview').replaceChildren(...all.map(([p])=>p.el));
+    host.innerHTML='';
+    panel.scrollTop=st;
+    lastPages=all.length;
+    const nf=fp.length;
+    $('pageInfo').textContent = `${all.length} halaman · ${nf} halaman awal + ${bp.length} halaman isi`;
+    applyZoom();
+  }catch(err){
+    console.error(err); $('pageInfo').textContent='Gagal menyusun pratinjau: '+err.message;
+  }finally{
+    rendering=false;
+    if(again){ again=false; schedule(50); }
+  }
+}
+/* ===================== TAUTAN DAFTAR ISI & BOOKMARK ===================== */
+let navOutline=[];
+const plainText = h => { const d=document.createElement('div'); d.innerHTML=h; return d.textContent.replace(/\s+/g,' ').trim(); };
+function linkToc(pages, fp, body){
+  const gm={};
+  pages.forEach((p,i)=>{ p.el.id='hal-'+(i+1); for(const k in p.marks) if(!(k in gm)) gm[k]=i+1; });
+  fp.forEach(p=>p.el.querySelectorAll('.toc[data-target]').forEach(row=>{
+    const n=gm[row.dataset.target]; if(!n) return;
+    const a=document.createElement('a'); a.className='tl'; a.href='#hal-'+n; a.dataset.page=n;
+    a.title='Ke halaman '+(row.querySelector('.pn') ? row.querySelector('.pn').textContent : 'tujuan');
+    a.setAttribute('aria-label', plainText(row.querySelector('.tt').innerHTML)); row.appendChild(a);
+  }));
+  // Bookmark (outline) untuk PDF: level 0 = bagian/bab, 1 = subbab, 2 = sub-subbab
+  const s=state, out=[];
+  const front=[['cover','Cover'],['sah','Lembar Pengesahan'],['setuju','Lembar Persetujuan Pembimbing'],['nyata','Lembar Pernyataan'],['abs','Abstrak'],['abst','Abstract'],['kp','Kata Pengantar'],['dtab','Daftar Tabel'],['dgam','Daftar Gambar'],['dis','Daftar Isi']];
+  front.forEach(([m,t])=>{ if(gm[m]) out.push({title:t, level:0, page:gm[m]}); });
+  body.toc.forEach(e=>{
+    if(!gm[e.mark]) return;
+    let t=plainText(e.html);
+    const prev=out[out.length-1];
+    if(/class="up"/.test(e.html)) t=t.toUpperCase();
+    if(e.cls==='b' && prev && prev.mark===e.mark){ prev.title += ' ' + t; return; }
+    out.push({title:t, level: e.cls==='l2' ? 2 : e.cls==='l1' ? 1 : 0, page:gm[e.mark], mark:e.mark});
+  });
+  navOutline=out;
+}
+$('preview').addEventListener('click', e=>{
+  const a=e.target.closest('a.tl'); if(!a) return;
+  e.preventDefault();
+  const pg=document.getElementById('hal-'+a.dataset.page); if(!pg) return;
+  pg.scrollIntoView({behavior:'smooth', block:'start'});
+  pg.classList.remove('flash'); void pg.offsetWidth; pg.classList.add('flash');
+  setTimeout(()=>pg.classList.remove('flash'), 1600);
+});
+const pdfText = t => String(t).normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[\u2013\u2014]/g,'-').replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[^\x20-\x7e]/g,'');
+
+function pnSummary(fp, bp, N){
+  const pn=state.fmt.pn, fm=markIndex(fp), bm=markIndex(bp), out=[];
+  const name={cover:'Cover', sah:'Pengesahan', setuju:'Persetujuan', nyata:'Pernyataan', abs:'Abstrak', abst:'Abstract', kp:'Kata Pengantar', dis:'Daftar Isi'};
+  for(const m in name){ if(!(m in fm)) continue; const i=fm[m];
+    out.push(`${name[m]}: <b>${N.fl[i] ? (N.fv[i] ? esc(N.fl[i]) : esc(N.fl[i])+' (disembunyikan)') : 'tidak dihitung'}</b>`); }
+  if('bab0' in bm) out.push(`Bab I: <b>${esc(N.bl[bm.bab0])}</b>${pn.bab==='sembunyi'?' (disembunyikan di halaman pembuka bab)':''}`);
+  if('pustaka' in bm) out.push(`Daftar Pustaka: <b>${esc(N.bl[bm.pustaka])}</b>`);
+  const pos = pn.pos==='atas'?'atas':'bawah';
+  $('pnSummary').innerHTML = `Hasil saat ini (${pos} ${pn.align}): ` + out.join(' · ');
+  const bs=$('bStartInput'); if(bs) bs.disabled = pn.bMode!=='baru';
+}
+document.querySelector('#pnSection').addEventListener('click', e=>{
+  const b=e.target.closest('[data-pnpreset]'); if(!b) return;
+  Object.assign(state.fmt.pn, PN_PRESETS[b.dataset.pnpreset]);
+  syncForm(); schedule(20); queueSave();
+  setStatus(b.dataset.pnpreset==='contoh' ? 'Penomoran diatur seperti laporan contoh.' : 'Penomoran diatur: cover i (disembunyikan), bagian awal romawi kecil, Bab I mulai 1.');
+});
+function applyZoom(){
+  const v=$('zoomSel').value, pv=$('preview');
+  let z = v==='fit' ? Math.min(1, ($('previewPanel').clientWidth-40)/794) : +v;
+  if(!(z>0)) z=1;
+  pv.style.zoom = z;
+}
+$('zoomSel').addEventListener('change', applyZoom);
+window.addEventListener('resize', ()=>{ if($('zoomSel').value==='fit') applyZoom(); });
+
+/* ===================== FORM: BAB ===================== */
+const openBabs = new Set([0]);
+const NEW = {h2:()=>H2(''), h3:()=>H3(''), p:()=>P(''), img:()=>({t:'img', src:'', ar:1.333, w:80, cap:''}), tbl:()=>({t:'tbl', data:'', cap:''})};
+function addButtons(bi, at){
+  return [['h2','Sub-bab'],['h3','Sub-sub-bab'],['p','Teks'],['img','Gambar'],['tbl','Tabel']]
+    .map(([t,l])=>`<button class="chip" data-act="add" data-t="${t}" data-bi="${bi}" data-at="${at}">+ ${l}</button>`).join('');
+}
+function itemForm(it, bi, ii, lab){
+  const path=`babs.${bi}.items.${ii}`;
+  const tools=`<span class="tools"><button class="ib" data-act="up" title="Naikkan" aria-label="Naikkan">↑</button><button class="ib" data-act="down" title="Turunkan" aria-label="Turunkan">↓</button><button class="ib" data-act="ins" title="Sisipkan di bawah" aria-label="Sisipkan di bawah">+</button><button class="ib del" data-act="del" title="Hapus" aria-label="Hapus">✕</button></span>`;
+  let h='';
+  if(it.t==='h2' || it.t==='h3'){
+    h=`<div class="it-bar"><span class="tag">${lab}</span><input type="text" data-field="${path}.judul" value="${esc(it.judul)}" placeholder="Judul ${it.t==='h2'?'sub-bab':'sub-sub-bab'}">${tools}</div>`;
+  } else if(it.t==='p'){
+    h=`<div class="it-bar"><span class="tag">Teks</span><span class="grow"></span>${tools}</div><textarea data-field="${path}.text" placeholder="Tulis paragraf di sini…">${esc(it.text)}</textarea>`;
+  } else if(it.t==='img'){
+    h=`<div class="it-bar"><span class="tag fig">${lab}</span><input type="text" data-field="${path}.cap" value="${esc(it.cap)}" placeholder="Judul gambar">${tools}</div>
+      <div class="img-row">${it.src?`<img class="thumb" src="${it.src}" alt="">`:'<div class="thumb ph">Belum ada gambar</div>'}
+      <div class="grow"><input type="file" accept="image/*" data-img="${path}">
+      <div class="range">Lebar <input type="range" min="30" max="100" step="5" data-field="${path}.w" data-num value="${it.w||80}"><span>${it.w||80}%</span></div></div></div>`;
+  } else if(it.t==='tbl'){
+    h=`<div class="it-bar"><span class="tag tbl">${lab}</span><input type="text" data-field="${path}.cap" value="${esc(it.cap)}" placeholder="Judul tabel">${tools}</div>
+      <textarea class="mono" data-field="${path}.data" placeholder="No | Kegiatan | Bulan 1 | Bulan 2&#10;1 | Studi literatur | ✓ |&#10;(baris pertama = judul kolom; bisa tempel dari Excel)">${esc(it.data)}</textarea>`;
+  }
+  return `<div class="it it-${it.t}" data-bi="${bi}" data-ii="${ii}">${h}<div class="ins-row" hidden>${addButtons(bi, ii+1)}</div></div>`;
+}
+function renderBabForm(focusPath){
+  const c=$('babContainer');
+  let html='';
+  state.babs.forEach((bab, bi)=>{
+    if(!state.fullTesis && bi>=CFG.propBabs) return;
+    const labs=itemLabels(bab, bi);
+    const nS=bab.items.filter(i=>i.t==='h2'||i.t==='h3').length;
+    html+=`<details class="bab-card" data-bab="${bi}"${openBabs.has(bi)?' open':''}>
+      <summary>BAB ${ROMAN(bi+1)} · ${esc(bab.judul)||'(judul bab)'}<span class="cnt">${nS} sub-bab · ${bab.items.length} bagian</span></summary>
+      <div class="bab-body">
+        <div class="bab-head"><input type="text" data-field="babs.${bi}.judul" value="${esc(bab.judul)}" placeholder="Judul bab">
+        ${bi>=CFG.coreBabs?`<button class="mini-btn danger" data-act="del-bab" data-bi="${bi}">Hapus bab</button>`:''}</div>
+        ${bab.items.map((it,ii)=>itemForm(it,bi,ii,labs[ii])).join('')}
+        <div class="add-row"><span class="lbl">Tambah di akhir:</span>${addButtons(bi, bab.items.length)}</div>
+      </div></details>`;
+  });
+  if(state.fullTesis){
+    html+=`<button class="add-btn" data-act="add-bab">+ Tambah Bab Baru</button>
+      <div class="hint" style="text-align:center">Bab IV–V tetap ada di tesis; matikan sakelar Tesis Lengkap untuk kembali ke proposal (isinya tidak hilang).</div>`;
+  } else {
+    const filled = state.babs.slice(CFG.propBabs).some(b=>b.items.some(i=>(i.text||i.data||i.src)));
+    html+=`<div class="lock-card"><div class="lt1">Bab IV Analisa dan Pembahasan · Bab V Penutup</div>
+      <div class="lt2">Belum aktif, jadi tidak ikut di PDF proposal.${filled?' Isian Bab IV–V Anda tetap tersimpan.':''}</div>
+      <button class="mini-btn" data-act="enable-full" style="border-color:var(--accent);color:var(--accent-ink);font-weight:700">Aktifkan Bab IV–V</button></div>`;
+  }
+  c.innerHTML=html;
+  c.querySelectorAll('textarea').forEach(autoGrow);
+  if($('modeTitle')) updateModeUI();
+  if(focusPath){ const el=c.querySelector(`[data-field^="${focusPath}."]`); if(el){ el.focus(); el.scrollIntoView({block:'center'}); } }
+}
+let lastDel=null;
+$('babContainer').addEventListener('toggle', e=>{
+  const d=e.target; if(!d.dataset || d.dataset.bab==null) return;
+  if(d.open) openBabs.add(+d.dataset.bab); else openBabs.delete(+d.dataset.bab);
+}, true);
+$('babContainer').addEventListener('click', e=>{
+  const btn=e.target.closest('[data-act]'); if(!btn) return;
+  const act=btn.dataset.act;
+  if(act==='add'){
+    const bi=+btn.dataset.bi, at=+btn.dataset.at;
+    state.babs[bi].items.splice(at, 0, NEW[btn.dataset.t]());
+    openBabs.add(bi); structChanged(`babs.${bi}.items.${at}`); return;
+  }
+  if(act==='add-bab'){
+    state.babs.push({judul:'', items:[H2(''),P()]}); openBabs.add(state.babs.length-1);
+    structChanged(`babs.${state.babs.length-1}`); return;
+  }
+  if(act==='enable-full'){ setFull(true); return; }
+  if(act==='del-bab'){
+    const bi=+btn.dataset.bi;
+    if(bi<CFG.coreBabs){ setStatus('Bab I–V tidak bisa dihapus.'); return; }
+    confirmClick(btn, 'Klik lagi untuk hapus', ()=>{ state.babs.splice(bi,1); openBabs.clear(); structChanged(); });
+    return;
+  }
+  const itEl=btn.closest('.it'); if(!itEl) return;
+  const bi=+itEl.dataset.bi, ii=+itEl.dataset.ii, items=state.babs[bi].items;
+  if(act==='ins'){ const r=itEl.querySelector('.ins-row'); r.hidden=!r.hidden; return; }
+  if(act==='up' && ii>0){ [items[ii-1],items[ii]]=[items[ii],items[ii-1]]; structChanged(); }
+  if(act==='down' && ii<items.length-1){ [items[ii+1],items[ii]]=[items[ii],items[ii+1]]; structChanged(); }
+  if(act==='del'){
+    lastDel={bi, ii, item:items[ii]}; items.splice(ii,1); structChanged();
+    setStatus('Bagian dihapus. <button id="undoBtn">Urungkan</button>', true);
+    $('undoBtn').onclick=()=>{ if(lastDel){ state.babs[lastDel.bi].items.splice(lastDel.ii,0,lastDel.item); lastDel=null; structChanged(); setStatus('Dikembalikan.'); } };
+  }
+});
+function structChanged(focusPath){ renderBabForm(focusPath); renderLampForm(); schedule(120); queueSave(); }
+
+/* ===================== FORM: LAMPIRAN ===================== */
+function renderLampForm(){
+  const c=$('lampContainer');
+  c.innerHTML = state.lampiran.map((l,li)=>`<div class="it" data-li="${li}">
+    <div class="it-bar"><span class="tag">Lampiran ${li+1}</span><input type="text" data-field="lampiran.${li}.judul" value="${esc(l.judul)}" placeholder="Judul lampiran">
+    <span class="tools"><button class="ib" data-lact="up" aria-label="Naikkan">↑</button><button class="ib" data-lact="down" aria-label="Turunkan">↓</button><button class="ib del" data-lact="del" aria-label="Hapus">✕</button></span></div>
+    <textarea data-field="lampiran.${li}.isi" placeholder="Keterangan (opsional)">${esc(l.isi)}</textarea>
+    <div class="thumbs">${(l.imgs||[]).map((im,k)=>`<div class="tw"><img class="thumb" src="${im.src}" alt=""><button data-lact="rmimg" data-k="${k}" aria-label="Hapus gambar">✕</button></div>`).join('')}</div>
+    <div class="range" style="margin-top:8px">Tambah gambar/scan dokumen: <input type="file" accept="image/*" multiple data-lampimg="${li}"></div>
+  </div>`).join('') + `<button class="add-btn" data-lact="add">+ Tambah Lampiran</button>`;
+  c.querySelectorAll('textarea').forEach(autoGrow);
+}
+$('lampContainer').addEventListener('click', e=>{
+  const btn=e.target.closest('[data-lact]'); if(!btn) return;
+  const act=btn.dataset.lact, L=state.lampiran;
+  if(act==='add'){ L.push({judul:'', isi:'', imgs:[]}); structChanged(); return; }
+  const li=+btn.closest('[data-li]').dataset.li;
+  if(act==='up' && li>0) [L[li-1],L[li]]=[L[li],L[li-1]];
+  if(act==='down' && li<L.length-1) [L[li+1],L[li]]=[L[li],L[li+1]];
+  if(act==='del') L.splice(li,1);
+  if(act==='rmimg') L[li].imgs.splice(+btn.dataset.k,1);
+  structChanged();
+});
+
+/* ===================== INPUT & GAMBAR ===================== */
+function autoGrow(t){ t.style.height='auto'; t.style.height=Math.min(Math.max(t.scrollHeight+2,70),520)+'px'; }
+function readImage(file){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(fr.error);
+    fr.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>rej(new Error('Gambar tidak bisa dibaca'));
+      img.onload=()=>{
+        const w=img.naturalWidth, h=img.naturalHeight, MAX=1800;
+        let src=fr.result;
+        if(w>MAX || fr.result.length>900000){
+          const s=Math.min(1, MAX/w), cv=document.createElement('canvas');
+          cv.width=Math.round(w*s); cv.height=Math.round(h*s);
+          const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,0,0,cv.width,cv.height);
+          src=cv.toDataURL('image/jpeg',0.88);
+        }
+        res({src, ar:w/h});
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+const formPanel=$('formPanel');
+formPanel.addEventListener('input', e=>{
+  const t=e.target, f=t.dataset.field;
+  if(t.tagName==='TEXTAREA') autoGrow(t);
+  if(!f) return;
+  let v = t.type==='checkbox' ? t.checked : t.value;
+  if(t.dataset.num!==undefined){ v = parseFloat(v); if(/^fmt\.pn\.\w+Start$/.test(f)) v = Math.max(1, Math.floor(v)||1); }
+  setPath(state, f, v);
+  if(t.type==='range'){ const s=t.nextElementSibling; if(s) s.textContent=v+'%'; }
+  if(/^babs\.\d+\.judul$/.test(f)){ const sm=t.closest('details').querySelector('summary'); sm.firstChild.textContent=`BAB ${ROMAN(+f.split('.')[1]+1)} · ${v||'(judul bab)'}`; }
+  schedule(); queueSave();
+});
+formPanel.addEventListener('change', async e=>{
+  const t=e.target;
+  if(t.dataset.img && t.files[0]){
+    try{ const r=await readImage(t.files[0]); const it=getPath(state, t.dataset.img); it.src=r.src; it.ar=r.ar; structChanged(); }
+    catch(err){ setStatus('Gagal membaca gambar: '+err.message); }
+  }
+  if(t.dataset.lampimg!=null && t.files.length){
+    const L=state.lampiran[+t.dataset.lampimg];
+    for(const f of t.files){ try{ const r=await readImage(f); L.imgs.push({src:r.src, ar:r.ar}); }catch(err){ setStatus('Gagal membaca gambar: '+err.message); } }
+    structChanged();
+  }
+});
+$('logoInput').addEventListener('change', async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ const r=await readImage(f); state.logo=r.src; state.logoAr=r.ar; $('logoHint').innerHTML='Logo terpasang. <button class="mini-btn" id="rmLogo" type="button">Hapus logo</button>'; bindRmLogo(); schedule(50); queueSave(); }
+  catch(err){ setStatus('Gagal membaca logo: '+err.message); }
+});
+function bindRmLogo(){ const b=$('rmLogo'); if(b) b.onclick=()=>{ state.logo=null; $('logoInput').value=''; $('logoHint').textContent='PNG/JPG, tampil di tengah sampul.'; schedule(50); queueSave(); }; }
+function syncForm(){
+  formPanel.querySelectorAll('[data-field]').forEach(el=>{
+    if(el.closest('#babContainer') || el.closest('#lampContainer')) return;
+    const v=getPath(state, el.dataset.field);
+    if(el.type==='checkbox') el.checked=!!v; else el.value = v==null ? '' : v;
+    if(el.tagName==='TEXTAREA') autoGrow(el);
+  });
+  if(state.logo){ $('logoHint').innerHTML='Logo terpasang. <button class="mini-btn" id="rmLogo" type="button">Hapus logo</button>'; bindRmLogo(); }
+  else $('logoHint').textContent='PNG/JPG, tampil di tengah sampul.';
+  renderBabForm(); renderLampForm(); updateModeUI();
+}
+
+/* ===================== SIMPAN OTOMATIS ===================== */
+const store = {
+  db:null,
+  async open(){
+    if(this.db) return this.db;
+    this.db = await new Promise((res,rej)=>{ const r=indexedDB.open('generator-tesis',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+    return this.db;
+  },
+  async get(k){ const db=await this.open(); return new Promise((res,rej)=>{ const q=db.transaction('kv').objectStore('kv').get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); },
+  async set(k,v){ const db=await this.open(); return new Promise((res,rej)=>{ const tx=db.transaction('kv','readwrite'); tx.objectStore('kv').put(v,k); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); }); }
+};
+let saveTimer=null;
+function queueSave(){ clearTimeout(saveTimer); saveTimer=setTimeout(async ()=>{ try{ await store.set(CFG.key, JSON.stringify(state)); }catch(e){ /* penyimpanan tidak tersedia */ } }, 700); }
+function normalize(o){
+  const d=defaultState();
+  const s=Object.assign(d, o||{});
+  s.fmt=Object.assign(defaultState().fmt, (o&&o.fmt)||{});
+  s.fmt.pn=Object.assign(defaultPn(), (o&&o.fmt&&o.fmt.pn)||{});
+  if(o && o.fmt && !o.fmt.pn && o.fmt.nomor==='romawi') Object.assign(s.fmt.pn, {fFmt:'rk', bMode:'baru', bStart:1});
+  delete s.fmt.nomor;
+  s.ta=String(s.ta||'').replace(/^\s*T\.?\s*A\.?\s*/i,'').trim();   // cukup angka tahun, tanpa "TA."
+  if(!Array.isArray(s.babs) || !s.babs.length) s.babs=defaultBabs();
+  s.babs.forEach(b=>{ if(!Array.isArray(b.items)) b.items=[]; });
+  { const def=defaultBabs(); while(s.babs.length<CFG.coreBabs) s.babs.push(def[s.babs.length]); }
+  s.fullTesis=!!s.fullTesis;
+  if(!Array.isArray(s.lampiran)) s.lampiran=[];
+  s.lampiran.forEach(l=>{ if(!Array.isArray(l.imgs)) l.imgs=[]; });
+  return s;
+}
+
+/* ===================== UNDUH ===================== */
+const safeName = () => (String(state.judul||'').replace(/\*/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)) || (state.fullTesis?'tesis':'proposal-tesis');
+async function saveBlob(blob, filename){
+  const downloads = window.claude ? await window.claude.use('downloads').catch(()=>null) : null;
+  if(downloads){
+    try{ await downloads.save({filename, data:blob}); return 'ok'; }
+    catch(err){ if(err && err.code==='declined') return 'declined'; throw err; }
+  }
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  return 'ok';
+}
+function overlay(on, text, frac){
+  $('overlay').classList.toggle('on', on);
+  if(text!=null) $('ovText').textContent=text;
+  if(frac!=null) $('ovBar').style.width=(frac*100).toFixed(1)+'%';
+}
+async function flushRender(){ clearTimeout(renderTimer); render(); await new Promise(r=>setTimeout(r,30)); }
+
+$('downloadBtn').addEventListener('click', async ()=>{
+  if(!String(state.judul).trim() || !String(state.penulis).trim()){
+    setStatus('Isi minimal Judul dan Nama Penulis sebelum mengunduh PDF.'); return;
+  }
+  if(!window.jspdf){ setStatus('Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
+  const btn=$('downloadBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span><span>Memproses PDF…</span>';
+  const pv=$('preview'), host=$('exportHost');
+  let pages=[];
+  try{
+    await flushRender();
+    pages=[...pv.children];
+    pv.replaceChildren();
+    document.body.classList.add('exporting');
+    overlay(true, 'Menyiapkan…', 0);
+    pages.forEach(p=>p.classList.remove('flash'));
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const pdf=new window.jspdf.jsPDF({unit:'mm', format:'a4', orientation:'portrait', compress:true});
+    const links=[], imgCache=new Map();
+    for(let i=0;i<pages.length;i++){
+      overlay(true, `Merender halaman ${i+1} dari ${pages.length}…`, i/pages.length);
+      host.appendChild(pages[i]);
+      const pr=pages[i].getBoundingClientRect(), k=210/pr.width;
+      pages[i].querySelectorAll('a.tl').forEach(a=>{
+        const r=a.getBoundingClientRect(), to=+a.dataset.page;
+        if(to>=1 && to<=pages.length && r.width>0) links.push({on:i+1, to, x:(r.left-pr.left)*k, y:(r.top-pr.top)*k, w:r.width*k, h:r.height*k});
+      });
+      if(i) pdf.addPage();
+      await drawPageVector(pdf, pages[i], imgCache);
+      host.removeChild(pages[i]);
+      await new Promise(r=>setTimeout(r,0));   // beri kesempatan layar memperbarui progres
+    }
+    // Tautan Daftar Isi/Tabel/Gambar -> halaman tujuan
+    links.forEach(l=>{ pdf.setPage(l.on); pdf.link(l.x, l.y, l.w, l.h, {pageNumber:l.to}); });
+    pdf.setPage(pages.length);
+    // Bookmark (panel navigasi di pembaca PDF)
+    if(pdf.outline && navOutline.length){
+      const stack=[null];
+      navOutline.forEach(o=>{
+        if(o.page<1 || o.page>pages.length) return;
+        const lv=Math.min(o.level, stack.length-1);
+        const node=pdf.outline.add(stack[lv], pdfText(o.title)||'-', {pageNumber:o.page});
+        stack.length=lv+1; stack.push(node);
+      });
+      try{ pdf.setDisplayMode('fullwidth', 'continuous', 'UseOutlines'); }catch(e){}
+    }
+    pdf.setProperties({title:String(state.judul).replace(/\*/g,''), author:state.penulis, subject:state.jenis});
+    overlay(true, 'Menyimpan berkas…', 1);
+    const r=await saveBlob(pdf.output('blob'), safeName()+'.pdf');
+    setStatus(r==='declined' ? 'Unduhan dibatalkan.' : `Selesai: ${pages.length} halaman tersimpan sebagai PDF.`);
+  }catch(err){
+    console.error(err); setStatus('Gagal membuat PDF: '+(err && err.message ? err.message : 'tidak diketahui'));
+  }finally{
+    pages.forEach(p=>{ if(p.parentNode===host) host.removeChild(p); });
+    if(pages.length) pv.replaceChildren(...pages);
+    document.body.classList.remove('exporting');
+    overlay(false);
+    btn.disabled=false; btn.innerHTML='<span>Unduh PDF</span>';
+  }
+});
+
+/* ===================== UNDUH WORD (.docx) =====================
+   Disusun langsung sebagai WordprocessingML (mode Word 2013+, bukan Compatibility Mode),
+   tanpa pustaka luar. Ukuran, spasi, dan nomor halaman mengikuti pengaturan yang sama
+   dengan pratinjau; posisi sampul & lebar kolom tabel diukur langsung dari pratinjau. */
+const DX = {
+  tw: cm => Math.round(cm*566.929),            // cm -> twip
+  emu: cm => Math.round(cm*360000),            // cm -> EMU
+  lm: css => Math.round(css/1.15*240),         // line-height CSS -> spasi "multiple" Word (TNR: 1 baris = 1,15 em)
+};
+const xe = s => String(s==null?'':s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]/g,'')
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function dxRun(t, f={}){
+  if(t==null || t==='') return '';
+  let p='';
+  if(f.b) p+='<w:b/><w:bCs/>'; else if(f.nob) p+='<w:b w:val="0"/><w:bCs w:val="0"/>';
+  if(f.i) p+='<w:i/><w:iCs/>';
+  if(f.color) p+=`<w:color w:val="${f.color}"/>`;
+  if(f.sz) p+=`<w:sz w:val="${Math.round(f.sz*2)}"/><w:szCs w:val="${Math.round(f.sz*2)}"/>`;
+  if(f.u) p+='<w:u w:val="single"/>';
+  return `<w:r>${p?`<w:rPr>${p}</w:rPr>`:''}<w:t xml:space="preserve">${xe(f.up?String(t).toUpperCase():t)}</w:t></w:r>`;
+}
+const DX_BR = '<w:r><w:br/></w:r>', DX_TAB = '<w:r><w:tab/></w:r>';
+// HTML ringan (<b>, <i>, class="up") -> run Word
+function dxHtml(html, base={}){
+  const d=document.createElement('div'); d.innerHTML=html; const out=[];
+  (function walk(n, f){
+    for(const c of n.childNodes){
+      if(c.nodeType===3){ if(c.textContent) out.push(dxRun(c.textContent.replace(/ /g,' '), f)); }
+      else if(c.nodeType===1){
+        if(c.tagName==='BR'){ out.push(DX_BR); continue; }
+        const g=Object.assign({}, f);
+        if(c.tagName==='B'||c.tagName==='STRONG') g.b=true;
+        if(c.tagName==='I'||c.tagName==='EM') g.i=true;
+        if(c.classList.contains('up')) g.up=true;
+        walk(c, g);
+      }
+    }
+  })(d, base);
+  return out.join('');
+}
+const dxText = (s, base) => dxHtml(inline(s), base);      // teks dengan *miring* / **tebal**
+const dxToks = (toks, base) => dxHtml(toksHtml(toks), base);
+
+let dxBmId = 0;
+const dxBmName = m => '_Toc' + String(m).replace(/[^A-Za-z0-9]/g,'');
+function dxP(o={}, content=''){
+  let p='';
+  if(o.style) p+=`<w:pStyle w:val="${o.style}"/>`;
+  if(o.keepNext) p+='<w:keepNext/>';
+  if(o.keepLines) p+='<w:keepLines/>';
+  if(o.pbb) p+='<w:pageBreakBefore/>';
+  if(o.tabs) p+=`<w:tabs>${o.tabs}</w:tabs>`;
+  if(o.before!=null || o.after!=null || o.line!=null){
+    let s='<w:spacing';
+    if(o.before!=null) s+=` w:before="${Math.max(0,Math.round(o.before))}"`;
+    if(o.after!=null) s+=` w:after="${Math.max(0,Math.round(o.after))}"`;
+    if(o.line!=null) s+=` w:line="${Math.max(1,Math.round(o.line))}" w:lineRule="${o.rule||'auto'}"`;
+    p+=s+'/>';
+  }
+  if(o.left || o.right || o.first || o.hang){
+    let s='<w:ind';
+    if(o.left) s+=` w:left="${Math.round(o.left)}"`;
+    if(o.right) s+=` w:right="${Math.round(o.right)}"`;
+    if(o.hang) s+=` w:hanging="${Math.round(o.hang)}"`; else if(o.first) s+=` w:firstLine="${Math.round(o.first)}"`;
+    p+=s+'/>';
+  }
+  if(o.jc) p+=`<w:jc w:val="${o.jc}"/>`;
+  if(o.markSz) p+=`<w:rPr><w:sz w:val="${o.markSz}"/><w:szCs w:val="${o.markSz}"/></w:rPr>`;
+  let a='', z='';
+  if(o.bm){ const id=++dxBmId; a=`<w:bookmarkStart w:id="${id}" w:name="${dxBmName(o.bm)}"/>`; z=`<w:bookmarkEnd w:id="${id}"/>`; }
+  return `<w:p><w:pPr>${p}</w:pPr>${a}${content}${z}</w:p>`;
+}
+// paragraf kosong setinggi pt tertentu (pengganti margin CSS)
+const dxSpace = (pt, o={}) => dxP(Object.assign({before:0, after:0, line:Math.max(1,pt)*20, rule:'exact', markSz:2}, o));
+
+function dxTable({widths, ind=0, jc, borders=true, mar=[40,100], rows, header}){
+  const total=widths.reduce((a,b)=>a+b,0);
+  const bd = borders ? ['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="6" w:space="0" w:color="000000"/>`).join('')
+                     : ['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="nil"/>`).join('');
+  let x=`<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/>${jc?`<w:jc w:val="${jc}"/>`:''}<w:tblInd w:w="${Math.round(ind)}" w:type="dxa"/>`
+    + `<w:tblBorders>${bd}</w:tblBorders><w:tblLayout w:type="fixed"/>`
+    + `<w:tblCellMar><w:top w:w="${mar[0]}" w:type="dxa"/><w:left w:w="${mar[1]}" w:type="dxa"/><w:bottom w:w="${mar[0]}" w:type="dxa"/><w:right w:w="${mar[1]}" w:type="dxa"/></w:tblCellMar>`
+    + `<w:tblLook w:val="0000" w:firstRow="0" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="1" w:noVBand="1"/></w:tblPr>`
+    + `<w:tblGrid>${widths.map(w=>`<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+  rows.forEach((r, ri)=>{
+    const isHead = header && ri===0;
+    x += `<w:tr>${isHead||r.trPr ? `<w:trPr>${r.trPr||''}${isHead?'<w:tblHeader/>':''}</w:trPr>` : ''}`;
+    r.cells.forEach((c, ci)=>{
+      x += `<w:tc><w:tcPr><w:tcW w:w="${widths[ci]}" w:type="dxa"/>${c.shd?`<w:shd w:val="clear" w:color="auto" w:fill="${c.shd}"/>`:''}${c.va?`<w:vAlign w:val="${c.va}"/>`:''}</w:tcPr>${c.xml||dxP({markSz:24})}</w:tc>`;
+    });
+    x += '</w:tr>';
+  });
+  return x+'</w:tbl>';
+}
+
+function dxCrc(){ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; }
+let DX_CRC=null;
+function dxZip(files){
+  DX_CRC = DX_CRC || dxCrc();
+  const enc=new TextEncoder(), parts=[], central=[]; let off=0;
+  const d=new Date(), time=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1), date=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  for(const f of files){
+    const name=enc.encode(f.name), data = typeof f.data==='string' ? enc.encode(f.data) : f.data;
+    let c=0xFFFFFFFF; for(let i=0;i<data.length;i++) c = DX_CRC[(c^data[i])&0xFF]^(c>>>8); c=(c^0xFFFFFFFF)>>>0;
+    const lh=new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true); lh.setUint16(8,0,true);
+    lh.setUint16(10,time,true); lh.setUint16(12,date,true); lh.setUint32(14,c,true); lh.setUint32(18,data.length,true); lh.setUint32(22,data.length,true);
+    lh.setUint16(26,name.length,true); lh.setUint16(28,0,true);
+    parts.push(lh, name, data);
+    const ch=new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true); ch.setUint16(10,0,true);
+    ch.setUint16(12,time,true); ch.setUint16(14,date,true); ch.setUint32(16,c,true); ch.setUint32(20,data.length,true); ch.setUint32(24,data.length,true);
+    ch.setUint16(28,name.length,true); ch.setUint32(42,off,true);
+    central.push(ch, name);
+    off += 30+name.length+data.length;
+  }
+  const csize=central.reduce((a,p)=>a+p.byteLength,0);
+  const end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true); end.setUint16(8,files.length,true); end.setUint16(10,files.length,true);
+  end.setUint32(12,csize,true); end.setUint32(16,off,true);
+  return new Blob([...parts, ...central, end], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+// gambar -> byte PNG/JPEG (format lain dikonversi ke PNG agar aman di semua versi Word)
+async function dxImage(src){
+  const m=/^data:image\/(png|jpe?g);base64,(.*)$/i.exec(src||'');
+  if(m){ const bin=atob(m[2]), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return {bytes:u, ext: m[1].toLowerCase()==='png'?'png':'jpeg'}; }
+  const img=await new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>res(im); im.onerror=()=>rej(new Error('gambar tidak terbaca')); im.src=src; });
+  const cv=document.createElement('canvas'); cv.width=img.naturalWidth||800; cv.height=img.naturalHeight||600;
+  const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,cv.width,cv.height); g.drawImage(img,0,0,cv.width,cv.height);
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+  return {bytes:new Uint8Array(await blob.arrayBuffer()), ext:'png'};
+}
+
+async function buildDocx(){
+  const s=state, f=s.fmt, pn=f.pn;
+  const mt=+f.mt>0?+f.mt:2.5, mb=+f.mb>0?+f.mb:2.5, ml=+f.ml>0?+f.ml:4, mr=+f.mr>0?+f.mr:3;
+  const textW=21-ml-mr, textH=29.7-mt-mb, TW=DX.tw(textW);
+  const PN = (lastRender && lastRender.PN) || (()=> '');
+  dxBmId=0;
+  const media=[]; let picId=0;
+  async function pic(src, wcm, hcm){
+    const im=await dxImage(src); const n=media.length+1, rid='rIdImg'+n, name=`image${n}.${im.ext==='png'?'png':'jpeg'}`;
+    media.push({rid, name, bytes:im.bytes}); const id=++picId, cx=DX.emu(wcm), cy=DX.emu(hcm);
+    return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>`
+      + `<wp:docPr id="${id}" name="Gambar ${id}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr>`
+      + `<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">`
+      + `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>`
+      + `<pic:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>`
+      + `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  }
+
+  /* ---- penyusun potongan umum ---- */
+  const L15=DX.lm(1.5);
+  const heading = (txt, mark) => dxP({style:'Heading1', bm:mark}, dxRun(txt));
+  function textParas(blocks){
+    return blocks.map(b=>{
+      const in3 = b.ind==='in3';
+      if(b.v==='li'){
+        const mg = (b.lv===2 ? 1.35 : 0.6) + (in3 ? 0.6 : 0);
+        return dxP({jc:'both', left:DX.tw(mg+0.75), hang:DX.tw(0.75)}, dxRun(b.mk)+DX_TAB+dxToks(b.toks));
+      }
+      return dxP({jc:'both', left:in3?DX.tw(0.6):0, first:720}, dxToks(b.toks));
+    });
+  }
+  function sig(lines, gapCm, first){
+    const left=TW-DX.tw(7.4), o={left, line:L15};
+    return [
+      dxP(Object.assign({before:280, keepNext:true, keepLines:true}, o), dxHtml(lines[0])),
+      dxSpace(gapCm*28.346, {left, keepNext:true}),
+      dxP(Object.assign({keepNext:true}, o), dxRun(lines[1])),
+      dxP(o, dxRun(lines[2])),
+    ];
+  }
+  function idTbl(rows, lh){
+    rows=rows.filter(r=>String(r[1]||'').trim()); if(!rows.length) return [];
+    const w1=DX.tw(5.4), w2=TW-DX.tw(1.2)-w1;
+    const cell = t => ({xml:dxP({before:0, after:0, line:DX.lm(lh)}, dxRun(t))});
+    return [dxTable({widths:[w1,w2], ind:DX.tw(1.2), borders:false, mar:[0,80], rows:rows.map(([k,v])=>({cells:[cell(k), cell(': '+v)]}))})];
+  }
+  function sgp(blocks){
+    const nipL=f.nipLabel||'NIP';
+    const cellXml = ([l1,l2,nama,nip]) => [
+      dxP({jc:'center', line:L15}, dxRun(l1)),
+      dxP({jc:'center', line:L15}, dxRun(l2||' ')),
+      dxSpace(2.5*28.346),
+      dxP({jc:'center', line:L15}, dxRun(`( ${nama||'.................................'} )`, {b:true, u:true})),
+      dxP({jc:'center', line:L15}, dxRun(`${nipL}: ${nip||''}`, {b:true})),
+    ].join('');
+    if(blocks.length===1) return [dxTable({widths:[DX.tw(8.4)], jc:'center', borders:false, mar:[0,0], rows:[{trPr:'<w:cantSplit/>', cells:[{xml:cellXml(blocks[0])}]}]})];
+    const full=TW+DX.tw(2.4), gap=DX.tw(0.6), cw=Math.min(DX.tw(8.4), Math.round((full-gap)/2));
+    const side=Math.round((full-2*cw-gap)/2);
+    const widths = side>0 ? [side, cw, gap, cw, side] : [cw, gap, cw];
+    const cells = side>0 ? [{},{xml:cellXml(blocks[0])},{},{xml:cellXml(blocks[1])},{}] : [{xml:cellXml(blocks[0])},{},{xml:cellXml(blocks[1])}];
+    return [dxTable({widths, ind:-DX.tw(1.2), borders:false, mar:[0,0], rows:[{trPr:'<w:cantSplit/>', cells}]})];
+  }
+  const jenisUp = String(s.jenis||'').toUpperCase();
+  const judulRuns = base => s.judul ? dxText(s.judul, base) : dxRun('Judul Belum Diisi', base);
+  const tgl = () => `${xe(s.kota)}, ${xe(s.tanggal)||'..............................'}`;
+
+  /* ---- unit = satu section Word ---- */
+  const units=[];
+  const unit = (zone, mark, kind) => { const u={zone, mark, kind, items:[]}; units.push(u); return u; };
+
+  // SAMPUL — jarak antarbagian diukur dari pratinjau agar posisinya sama
+  {
+    const u=unit('cover','cover','cover');
+    const cv=document.querySelector('#preview [data-mark="cover"]');
+    const pos={};
+    if(cv){
+      const pr=cv.closest('.page').getBoundingClientRect(), k=595.28/pr.width, cr=cv.getBoundingClientRect();
+      for(const [key,sel] of [['title','.cv-title'],['jenis','.cv-jenis'],['logo','img.cv-logo'],['by','.cv-by'],['foot','.cv-foot']]){
+        const e=cv.querySelector(sel); if(!e) continue; const r=e.getBoundingClientRect();
+        pos[key]={top:(r.top-cr.top)*k, bot:(r.bottom-cr.top)*k};
+      }
+    }
+    let prev=0, adj=0;
+    const gap = (key, dflt) => { const p=pos[key]; if(!p) return dflt*20; const g=Math.max(0, p.top-prev-adj)*0.97; prev=p.bot; adj=0; return g*20; };
+    const sideInd = textW>14.5 ? DX.tw((textW-14.5)/2) : 0;
+    u.items.push(dxP({jc:'center', before:gap('title',80), line:DX.lm(1.6), left:sideInd, right:sideInd, bm:'cover', keepLines:true}, judulRuns({b:true, sz:14})));
+    u.items.push(dxP({jc:'center', before:gap('jenis',16), line:L15}, dxRun(jenisUp, {b:true, sz:14})));
+    if(s.logo){
+      const ar=+s.logoAr||1, w=ar>=1?4.6:4.6*ar, h=ar>=1?4.6/ar:4.6;
+      u.items.push(dxP({jc:'center', before:gap('logo',60), line:240}, await pic(s.logo, w, h)));
+      adj=3;   // Word menambah sedikit ruang di bawah gambar inline
+    }
+    u.items.push(dxP({jc:'center', before:gap('by',60), line:DX.lm(1.7)}, ['DISUSUN OLEH:', s.penulis||'Nama Penulis', `NIM : ${s.nim||''}`].map(t=>dxRun(t,{b:true})).join(DX_BR)));
+    const foot=[s.fakultas, progLine(), s.konsentrasi?`Konsentrasi ${s.konsentrasi}`:'', s.universitas, s.kota, s.ta].filter(x=>String(x).trim());
+    u.items.push(dxP({jc:'center', before:gap('foot',40), line:DX.lm(1.6)}, foot.map(t=>dxRun(String(t).toUpperCase(),{b:true})).join(DX_BR)));
+  }
+  const headBlock = (title, mark) => [
+    dxP({jc:'center', line:L15, bm:mark}, dxRun(s.universitas, {b:true})),
+    dxP({jc:'center', line:L15, before:360}, dxRun(title, {b:true})),
+    dxP({jc:'center', line:L15, before:360}, judulRuns({b:true})),
+    dxP({jc:'center', line:L15}, dxRun('Disusun Oleh:')),
+  ];
+  if(s.incPengesahan){
+    const u=unit('sign','sah','sign');
+    u.items.push(...headBlock('LEMBAR PENGESAHAN '+jenisUp, 'sah'), dxSpace(8),
+      ...idTbl([['NIM',s.nim],['Nama',s.penulis],['Fakultas',fakShort()],['Program Pendidikan',s.pendidikan],['Program Studi',s.prodi],['Konsentrasi',s.konsentrasi]], 1.5),
+      dxP({jc:'center', line:L15, before:360}, dxRun('Disahkan Oleh :')),
+      dxP({jc:'right', line:L15, before:200}, dxHtml(tgl())), dxSpace(8),
+      ...sgp([[s.s1a,s.s1b,s.s1Nama,s.s1Nip],[s.s2a,s.s2b,s.s2Nama,s.s2Nip]]));
+  }
+  if(s.incPersetujuan){
+    const u=unit('sign','setuju','sign'), two=s.duaPembimbing;
+    const lines=[s.teksSetuju, s.fakultas, progLine(), s.konsentrasi?`Konsentrasi ${s.konsentrasi}`:''].filter(x=>String(x).trim());
+    u.items.push(...headBlock('LEMBAR PERSETUJUAN PEMBIMBING', 'setuju'), dxSpace(8),
+      ...idTbl([['NIM',s.nim],['Nama',s.penulis]], 1.5),
+      dxP({jc:'center', line:DX.lm(1.9), before:200}, lines.map(t=>dxRun(t)).join(DX_BR)),
+      dxP({jc:'center', line:L15, before:360}, dxRun('Disetujui Oleh:')),
+      dxP({jc:'right', line:L15, before:200}, dxHtml(tgl())), dxSpace(8),
+      ...sgp(two ? [['Pembimbing I','',s.pb1Nama,s.pb1Nip],['Pembimbing II','',s.pb2Nama,s.pb2Nip]] : [['Pembimbing','',s.pb1Nama,s.pb1Nip]]));
+  }
+  if(s.incPernyataan){
+    const u=unit('sign','nyata','sign');
+    u.items.push(dxP({jc:'center', line:L15, bm:'nyata'}, dxRun('LEMBAR PERNYATAAN', {b:true})),
+      dxP({jc:'center', line:L15, before:360}, judulRuns({b:true})),
+      dxP({jc:'center', line:L15}, dxRun('Disusun Oleh:')), dxSpace(8),
+      ...idTbl([['NIM',s.nim],['Nama',s.penulis],['Fakultas',fakShort()],['Program Pendidikan',s.pendidikan],['Program Studi',s.prodi],['Konsentrasi',s.konsentrasi]], 1.5),
+      dxSpace(8), ...textParas(textBlocks(subst(s.teksPernyataan))),
+      ...sig([tgl(), s.penulis||'Nama Penulis', `NIM: ${s.nim||''}`], 2.4));
+  }
+  const kw = (lab, v) => dxP({jc:'both', before:280}, dxRun(lab)+dxRun(v||'', {i:true}));
+  if(s.incAbstrak){ const u=unit('front','abs','front'); u.items.push(heading('ABSTRAK','abs'), ...textParas(textBlocks(s.abstrakId)), kw('Kata kunci: ', s.kataKunciId)); }
+  if(s.incAbstract){ const u=unit('front','abst','front'); u.items.push(heading('ABSTRACT','abst'), ...textParas(textBlocks(s.abstrakEn)), kw('Keywords: ', s.kataKunciEn)); }
+  { const u=unit('front','kp','front'); u.items.push(heading('KATA PENGANTAR','kp'), ...textParas(textBlocks(s.kataPengantar)),
+      ...sig([tgl(), s.penulis||'Nama Penulis', `NIM : ${s.nim||''}`], 1.4)); }
+
+  // Daftar isi / tabel / gambar: tautan internal + nomor halaman sebagai field PAGEREF
+  const body=buildBody();
+  const tabs = `<w:tab w:val="right" w:leader="dot" w:pos="${TW}"/>`;
+  function tocP(html, num, cls, mark){
+    cls=cls||''; const b=/\bb\b/.test(cls), base=b?{b:true}:{};
+    const o={tabs, line:DX.lm(1.55), before:/\bsp\b/.test(cls)?120:30, after:0, keepNext:/^BAB /.test(html), left:/\bl2\b/.test(cls)?DX.tw(1.4):/\bl1\b/.test(cls)?DX.tw(0.6):0};
+    let c=dxHtml(html, base);
+    if(num!==null){
+      const bm=dxBmName(mark);
+      c += DX_TAB + `<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGEREF ${bm} \\h </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>`
+        + dxRun(num||'', base) + `<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
+    }
+    return dxP(o, `<w:hyperlink w:anchor="${dxBmName(mark)}" w:history="1">${c}</w:hyperlink>`);
+  }
+  const empty = t => dxP({}, dxRun(t, {i:true, color:'777777'}));
+  if(s.incDTabel){ const u=unit('front','dtab','front'); u.items.push(heading('DAFTAR TABEL','dtab'));
+    if(!body.tbls.length) u.items.push(empty('Belum ada tabel.')); body.tbls.forEach(t=>u.items.push(tocP(t.html, PN(t.mark), '', t.mark))); }
+  if(s.incDGambar){ const u=unit('front','dgam','front'); u.items.push(heading('DAFTAR GAMBAR','dgam'));
+    if(!body.figs.length) u.items.push(empty('Belum ada gambar.')); body.figs.forEach(t=>u.items.push(tocP(t.html, PN(t.mark), '', t.mark))); }
+  {
+    const u=unit('front','dis','front'); u.items.push(heading('DAFTAR ISI','dis'));
+    const cN = m => pn.cover==='skip' ? null : PN(m), sN = m => pn.sign==='skip' ? null : PN(m);
+    u.items.push(tocP('COVER', cN('cover'), '', 'cover'));
+    if(s.incPengesahan) u.items.push(tocP(`LEMBAR PENGESAHAN ${esc(jenisUp)}`, sN('sah'), '', 'sah'));
+    if(s.incPersetujuan) u.items.push(tocP('LEMBAR PERSETUJUAN PEMBIMBING', sN('setuju'), '', 'setuju'));
+    if(s.incPernyataan) u.items.push(tocP('LEMBAR PERNYATAAN', sN('nyata'), '', 'nyata'));
+    [[s.incAbstrak,'ABSTRAK','abs'],[s.incAbstract,'ABSTRACT','abst'],[true,'KATA PENGANTAR','kp'],[s.incDTabel,'DAFTAR TABEL','dtab'],[s.incDGambar,'DAFTAR GAMBAR','dgam'],[true,'DAFTAR ISI','dis']]
+      .forEach(([on,t,m])=>{ if(on) u.items.push(tocP(t, PN(m), 'b', m)); });
+    body.toc.forEach(e=>u.items.push(tocP(e.html, PN(e.mark), e.cls, e.mark)));
+  }
+
+  // BAB
+  const colRatios = mark => {
+    const t=document.querySelector(`#preview .tblk[data-mark="${mark}"] table`); if(!t) return null;
+    const w=[...t.querySelectorAll('thead th')].map(th=>th.getBoundingClientRect().width), sum=w.reduce((a,b)=>a+b,0);
+    return sum>0 ? w.map(x=>x/sum) : null;
+  };
+  const capRuns = (lab, t) => dxRun(lab, {b:true}) + dxRun(' ') + dxText(t, {i:true});
+  for(const [bi, bab] of activeBabs().entries()){
+    const u=unit('body','bab'+bi,'bab');
+    u.items.push(dxP({style:'Heading1', bm:'bab'+bi}, dxRun('BAB '+ROMAN(bi+1)) + DX_BR + (bab.judul ? dxText(bab.judul, {up:true}) : '')));
+    const labs=itemLabels(bab, bi); let ind='';
+    for(const [ii, it] of bab.items.entries()){
+      const lab=labs[ii], m=`b${bi}i${ii}`, in3=ind==='in3', availW=textW-(in3?0.6:0), left=in3?DX.tw(0.6):0;
+      if(it.t==='h2'){ ind=''; u.items.push(dxP({style:'Heading2', bm:m}, dxRun(lab+'. ')+dxText(it.judul))); }
+      else if(it.t==='h3'){ ind='in3'; u.items.push(dxP({style:'Heading3', bm:m}, dxRun(lab+'. ')+dxText(it.judul))); }
+      else if(it.t==='p'){ u.items.push(...textParas(textBlocks(it.text, ind))); }
+      else if(it.t==='img'){
+        const capP = dxP({jc:'center', left, before:120, after:200, line:DX.lm(1.3)}, capRuns(lab, it.cap));
+        if(it.src){
+          const ar=+it.ar||1.333, w=Math.min((+it.w||80)/100*availW, (textH-3.4)*ar);
+          u.items.push(dxP({jc:'center', left, before:160, line:240, keepNext:true, bm:m}, await pic(it.src, w, w/ar)), capP);
+        } else {
+          u.items.push(dxSpace(8, {keepNext:true, bm:m}),
+            dxTable({widths:[DX.tw(availW*0.7)], jc:'center', borders:true, rows:[{trPr:`<w:trHeight w:val="${DX.tw(4)}" w:hRule="exact"/>`,
+              cells:[{va:'center', xml:dxP({jc:'center', line:240, keepNext:true}, dxRun('(gambar belum diunggah)', {i:true, color:'999999', sz:11}))}]}]}), capP);
+        }
+      }
+      else if(it.t==='tbl'){
+        const pt=parseTable(it.data) || {head:['(isi tabel belum diisi)'], rows:[]};
+        const n=pt.head.length, tot=DX.tw(availW), rat=colRatios(m);
+        let widths=(rat && rat.length===n ? rat : Array(n).fill(1/n)).map(r=>Math.max(200, Math.round(r*tot)));
+        widths[widths.length-1] += tot - widths.reduce((a,b)=>a+b,0);
+        const lh=DX.lm(1.3);
+        const capTop=f.capTabel==='atas';
+        const capP = o => dxP(Object.assign({jc:'center', line:lh}, o), capRuns(lab, it.cap));
+        const lastIdx = pt.rows.length;   // indeks baris terakhir (0 = header)
+        const row = (cells, head, ri) => ({cells: cells.map(c=>({shd:head?'D9D9D9':null,
+          xml: dxP({jc:head?'center':'left', before:0, after:0, line:lh, markSz:22, keepNext: !capTop && ri===lastIdx}, dxText(c, head?{b:true, sz:11}:{sz:11}))}))});
+        if(capTop) u.items.push(capP({left, before:160, after:120, keepNext:true, bm:m}));
+        else u.items.push(dxSpace(8, {keepNext:true, bm:m}));
+        u.items.push(dxTable({widths, ind:left, borders:true, header:true, rows:[row(pt.head, true, 0), ...pt.rows.map((r,ri)=>row(r, false, ri+1))]}));
+        u.items.push(capTop ? dxSpace(10) : capP({left, before:120, after:200}));
+      }
+    }
+  }
+  // DAFTAR PUSTAKA
+  {
+    const u=unit('body','pustaka','back'); u.items.push(heading('DAFTAR PUSTAKA','pustaka'));
+    let refs=String(s.pustaka||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.replace(/^\[\d+\]\s*/,''));
+    if(!refs.length) u.items.push(empty('Belum ada referensi.'));
+    else if(f.pustaka==='apa'){
+      refs.sort((a,b)=>a.replace(/[^\p{L}\p{N}]/gu,'').localeCompare(b.replace(/[^\p{L}\p{N}]/gu,''),'id'));
+      refs.forEach(r=>u.items.push(dxP({jc:'both', line:L15, after:160, left:720, hang:720}, dxText(r))));
+    } else refs.forEach((r,i)=>u.items.push(dxP({jc:'both', line:L15, after:160}, dxRun(`[${i+1}] `)+dxText(r))));
+  }
+  // LAMPIRAN
+  if(s.incLampiran && s.lampiran.length){
+    const u=unit('body','lamp','back'); u.items.push(heading('LAMPIRAN','lamp'));
+    for(const [li, l] of s.lampiran.entries()){
+      u.items.push(dxP({style:'Heading2', before:0, after:200, pbb:li>0, bm:'lamp'+li}, dxRun(`Lampiran ${li+1} `, {nob:true})+dxText(l.judul, {nob:true})));
+      u.items.push(...textParas(textBlocks(l.isi, '', '')));
+      for(const im of (l.imgs||[])){
+        const ar=+im.ar||1.333, w=Math.min(textW, (textH-2.2)*ar);
+        u.items.push(dxP({jc:'center', before:160, after:200, line:240}, await pic(im.src, w, w/ar)));
+      }
+    }
+  }
+
+  /* ---- section & nomor halaman (aturan sama dengan pratinjau) ---- */
+  const fmtW = v => v==='rk' ? 'lowerRoman' : v==='rb' ? 'upperRoman' : 'decimal';
+  const fm = (lastRender && lastRender.fm) || {}, fpLen=(lastRender && lastRender.fpLen) || 0;
+  const frontUnits = units.filter(u=>u.zone!=='body');
+  const pagesOf = u => { const i=fm[u.mark]; if(i==null) return 1; const nxt=frontUnits.map(v=>fm[v.mark]).filter(j=>j!=null && j>i); return (nxt.length?Math.min(...nxt):fpLen)-i || 1; };
+  let k=(+pn.fStart||1)-1, first=true, restart=false;
+  for(const u of frontUnits){
+    u.mode = u.zone==='cover' ? pn.cover : u.zone==='sign' ? pn.sign : 'show';
+    u.fmt = fmtW(pn.fFmt);
+    if(u.mode==='skip'){ restart=true; continue; }
+    if(first || restart) u.start=k+1;
+    first=false; restart=false; k+=pagesOf(u);
+  }
+  units.filter(u=>u.zone==='body').forEach((u,i)=>{
+    u.mode='show'; u.fmt=fmtW(pn.bFmt);
+    if(i===0){ if(pn.bMode==='baru') u.start=+pn.bStart||1; else if(restart) u.start=k+1; }
+  });
+  const HF = {hN:'rIdHN', hE:'rIdHE', fN:'rIdFN', fE:'rIdFE', fC:'rIdFC'};
+  function sectPr(u){
+    const show=u.mode==='show', top=pn.pos!=='bawah';
+    let r=`<w:headerReference w:type="default" r:id="${show&&top?HF.hN:HF.hE}"/>`;
+    let ft=`<w:footerReference w:type="default" r:id="${show&&!top?HF.fN:HF.fE}"/>`, tp='';
+    if(u.kind==='bab' && pn.bab!=='sama'){
+      r+=`<w:headerReference w:type="first" r:id="${HF.hE}"/>`;
+      ft+=`<w:footerReference w:type="first" r:id="${pn.bab==='bawah-tengah'?HF.fC:HF.fE}"/>`; tp='<w:titlePg/>';
+    }
+    return `<w:sectPr>${r}${ft}<w:type w:val="nextPage"/><w:pgSz w:w="11906" w:h="16838"/>`
+      + `<w:pgMar w:top="${DX.tw(mt)}" w:right="${DX.tw(mr)}" w:bottom="${DX.tw(mb)}" w:left="${DX.tw(ml)}" w:header="720" w:footer="720" w:gutter="0"/>`
+      + `<w:pgNumType w:fmt="${u.fmt}"${u.start!=null?` w:start="${u.start}"`:''}/><w:cols w:space="720"/>${tp}<w:docGrid w:linePitch="360"/></w:sectPr>`;
+  }
+  let bodyXml='';
+  units.forEach((u, i)=>{
+    const items=u.items.slice(), sp=sectPr(u);
+    if(i===units.length-1){ bodyXml += items.join('') + sp; return; }
+    if(!items.length || !items[items.length-1].startsWith('<w:p>')) items.push(dxP({before:0, after:0, line:20, rule:'exact', markSz:2}));
+    const last=items[items.length-1], at=last.indexOf('</w:pPr>');
+    items[items.length-1] = last.slice(0,at) + sp + last.slice(at);
+    bodyXml += items.join('');
+  });
+
+  /* ---- bagian paket ---- */
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document ${NS} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${bodyXml}</w:body></w:document>`;
+  const jcN = pn.align==='kiri' ? 'left' : pn.align==='tengah' ? 'center' : 'right';
+  const pageP = jc => `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="${DX.lm(1)}" w:lineRule="auto"/><w:jc w:val="${jc}"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p>`;
+  const emptyP = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="${DX.lm(1)}" w:lineRule="auto"/></w:pPr></w:p>`;
+  const hf = (tag, inner) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:${tag} ${NS}>${inner}</w:${tag}>`;
+  const spasi = Math.round((+f.spasi||2)*240);
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles ${NS}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="id-ID" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:widowControl/><w:spacing w:after="0" w:line="${spasi}" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>
+<w:style w:type="character" w:default="1" w:styleId="DefaultParagraphFont"><w:name w:val="Default Paragraph Font"/><w:uiPriority w:val="1"/><w:semiHidden/><w:unhideWhenUsed/></w:style>
+<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+<w:style w:type="numbering" w:default="1" w:styleId="NoList"><w:name w:val="No List"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="0" w:after="360"/><w:jc w:val="center"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:unhideWhenUsed/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="240" w:after="0"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:unhideWhenUsed/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="120" w:after="0"/><w:ind w:left="${DX.tw(0.6)}"/><w:outlineLvl w:val="2"/></w:pPr><w:rPr><w:b/><w:bCs/></w:rPr></w:style>
+</w:styles>`;
+  const C15 = n => `<w:compatSetting w:name="${n[0]}" w:uri="http://schemas.microsoft.com/office/word" w:val="${n[1]}"/>`;
+  const settings = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings ${NS}><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat>${[['compatibilityMode',15],['overrideTableStyleFontSizeAndJustification',1],['enableOpenTypeFeatures',1],['doNotFlipMirrorIndents',1],['differentiateMultirowTableHeaders',1]].map(C15).join('')}</w:compat></w:settings>`;
+  const hfFiles = [['header1.xml','hdr',pageP(jcN),HF.hN,'header'],['header2.xml','hdr',emptyP,HF.hE,'header'],['footer1.xml','ftr',pageP(jcN),HF.fN,'footer'],['footer2.xml','ftr',emptyP,HF.fE,'footer'],['footer3.xml','ftr',pageP('center'),HF.fC,'footer']];
+  const RT='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="${RT}/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="${RT}/settings" Target="settings.xml"/>${hfFiles.map(h=>`<Relationship Id="${h[3]}" Type="${RT}/${h[4]}" Target="${h[0]}"/>`).join('')}${media.map(m=>`<Relationship Id="${m.rid}" Type="${RT}/image" Target="media/${m.name}"/>`).join('')}</Relationships>`;
+  const CT='application/vnd.openxmlformats-officedocument.wordprocessingml';
+  const types = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="${CT}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${CT}.styles+xml"/><Override PartName="/word/settings.xml" ContentType="${CT}.settings+xml"/>${hfFiles.map(h=>`<Override PartName="/word/${h[0]}" ContentType="${CT}.${h[4]}+xml"/>`).join('')}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>`;
+  const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RT}/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="${RT}/extended-properties" Target="docProps/app.xml"/></Relationships>`;
+  const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+  const core = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(String(s.judul||'').replace(/\*/g,''))}</dc:title><dc:subject>${xe(s.jenis)}</dc:subject><dc:creator>${xe(s.penulis)}</dc:creator><dc:language>id-ID</dc:language><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+  const app = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Generator Tesis</Application></Properties>`;
+  const files=[
+    {name:'[Content_Types].xml', data:types}, {name:'_rels/.rels', data:rels},
+    {name:'docProps/core.xml', data:core}, {name:'docProps/app.xml', data:app},
+    {name:'word/document.xml', data:doc}, {name:'word/_rels/document.xml.rels', data:docRels},
+    {name:'word/styles.xml', data:styles}, {name:'word/settings.xml', data:settings},
+    ...hfFiles.map(h=>({name:'word/'+h[0], data:hf(h[1], h[2])})),
+    ...media.map(m=>({name:'word/media/'+m.name, data:m.bytes})),
+  ];
+  return dxZip(files);
+}
+
+$('docxBtn').addEventListener('click', async ()=>{
+  if(!String(state.judul).trim() || !String(state.penulis).trim()){
+    setStatus('Isi minimal Judul dan Nama Penulis sebelum mengunduh Word.'); return;
+  }
+  const btn=$('docxBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner dark"></span><span>Menyusun Word…</span>';
+  try{
+    await flushRender();
+    const blob=await buildDocx();
+    const r=await saveBlob(blob, safeName()+'.docx');
+    setStatus(r==='declined' ? 'Unduhan dibatalkan.' : 'Selesai: dokumen Word (.docx) tersimpan. Bila nomor di Daftar Isi bergeser setelah Anda menyunting di Word, klik kanan Daftar Isi lalu pilih Update Field (atau Ctrl+A lalu F9).');
+  }catch(err){
+    console.error(err); setStatus('Gagal membuat Word: '+(err && err.message ? err.message : 'tidak diketahui'));
+  }finally{
+    btn.disabled=false; btn.innerHTML='<span>Unduh Word (.docx)</span>';
+  }
+});
+
+/* ===================== PDF TEKS (VEKTOR) =====================
+   Setiap kata, garis tabel, dan gambar ditulis ke PDF pada posisi yang diukur dari halaman pratinjau.
+   Teks memakai font Times bawaan PDF (ukuran hurufnya sama dengan Times New Roman), sehingga tetap tajam
+   saat diperbesar, bisa dicari (Ctrl+F) dan disalin. Karakter di luar font itu (mis. ✓) digambar sebagai
+   potongan gambar beresolusi tinggi. */
+const VEC_WIN = /^[\x20-\x7e\xa0-\xff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]*$/;
+const VEC_ASC = 0.891, VEC_DESC = 0.216;      // metrik Times New Roman / Tinos / Liberation Serif
+function vecColor(s){
+  const m=/rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\)/.exec(s||'');
+  if(!m) return null;
+  return {r:+m[1], g:+m[2], b:+m[3], a: m[4]==null ? 1 : +m[4]};
+}
+async function vecImageData(src){
+  if(/^data:image\/(png|jpe?g);base64,/i.test(src)) return {data:src, fmt:/png/i.test(src.slice(0,16))?'PNG':'JPEG'};
+  const im=await dxImage(src);   // konversi format lain ke PNG
+  let bin=''; for(let i=0;i<im.bytes.length;i+=8192) bin+=String.fromCharCode.apply(null, im.bytes.subarray(i,i+8192));
+  return {data:'data:image/png;base64,'+btoa(bin), fmt:'PNG'};
+}
+async function drawPageVector(pdf, page, imgCache){
+  const pr=page.getBoundingClientRect(), k=210/pr.width;
+  const X = px => (px-pr.left)*k, Y = py => (py-pr.top)*k;
+  const all=[...page.querySelectorAll('*')];
+  const styles=new Map(); const css = el => { let s=styles.get(el); if(!s){ s=getComputedStyle(el); styles.set(el,s); } return s; };
+  const hidden = el => { const s=css(el); return s.visibility==='hidden' || s.display==='none' || +s.opacity===0; };
+
+  // 1) latar & garis (tabel, kotak)
+  for(const el of all){
+    if(hidden(el)) continue;
+    const s=css(el), r=el.getBoundingClientRect(); if(r.width<0.5 || r.height<0.5) continue;
+    const bg=vecColor(s.backgroundColor);
+    if(bg && bg.a>0.05 && !(bg.r>=250 && bg.g>=250 && bg.b>=250)){
+      pdf.setFillColor(bg.r, bg.g, bg.b); pdf.rect(X(r.left), Y(r.top), r.width*k, r.height*k, 'F');
+    }
+  }
+  for(const el of all){
+    if(hidden(el)) continue;
+    const s=css(el), r=el.getBoundingClientRect(); if(r.width<0.5 || r.height<0.5) continue;
+    for(const side of ['Top','Right','Bottom','Left']){
+      const w=parseFloat(s[`border${side}Width`]), st=s[`border${side}Style`];
+      if(!(w>0) || st==='none' || st==='hidden') continue;
+      const c=vecColor(s[`border${side}Color`]); if(!c || c.a<0.05) continue;
+      pdf.setDrawColor(c.r, c.g, c.b); pdf.setLineWidth(w*k);
+      pdf.setLineDashPattern(st==='dashed' ? [w*k*3, w*k*2] : st==='dotted' ? [w*k, w*k] : [], 0);
+      const h=w/2;
+      if(side==='Top') pdf.line(X(r.left), Y(r.top+h), X(r.right), Y(r.top+h));
+      if(side==='Bottom') pdf.line(X(r.left), Y(r.bottom-h), X(r.right), Y(r.bottom-h));
+      if(side==='Left') pdf.line(X(r.left+h), Y(r.top), X(r.left+h), Y(r.bottom));
+      if(side==='Right') pdf.line(X(r.right-h), Y(r.top), X(r.right-h), Y(r.bottom));
+    }
+  }
+  pdf.setLineDashPattern([], 0);
+
+  // 2) gambar
+  for(const el of all){
+    if(el.tagName!=='IMG' || hidden(el) || !el.getAttribute('src')) continue;
+    const r=el.getBoundingClientRect(); if(r.width<1 || r.height<1) continue;
+    const src=el.getAttribute('src');
+    let im=imgCache.get(src); if(!im){ im=await vecImageData(src); im.alias='img'+imgCache.size; imgCache.set(src, im); }
+    pdf.addImage(im.data, im.fmt, X(r.left), Y(r.top), r.width*k, r.height*k, im.alias, 'FAST');
+  }
+
+  // 3) teks, kata per kata
+  const clipOf = new Map();
+  const clip = el => {
+    if(clipOf.has(el)) return clipOf.get(el);
+    let e=el, res=null;
+    while(e && e!==page){ if(css(e).overflowX!=='visible'){ res=e.getBoundingClientRect(); break; } e=e.parentElement; }
+    clipOf.set(el, res); return res;
+  };
+  const underlined = el => { for(let e=el; e && e!==page; e=e.parentElement){ if(/underline/.test(css(e).textDecorationLine)) return true; } return false; };
+  const walker=document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  const range=document.createRange();
+  let ul=null;
+  for(let node=walker.nextNode(); node; node=walker.nextNode()){
+    const el=node.parentElement; if(!el || hidden(el) || !/\S/.test(node.data)) continue;
+    const s=css(el), fs=parseFloat(s.fontSize)||16;
+    const bold=(parseInt(s.fontWeight,10)||400)>=600, ital=/italic|oblique/.test(s.fontStyle);
+    const col=vecColor(s.color)||{r:0,g:0,b:0};
+    const up=s.textTransform==='uppercase', under=underlined(el), cl=clip(el);
+    pdf.setFont('times', bold&&ital?'bolditalic':bold?'bold':ital?'italic':'normal');
+    pdf.setFontSize(fs*0.75); pdf.setTextColor(col.r, col.g, col.b);
+    const re=/\S+/g; let m;
+    while((m=re.exec(node.data))){
+      range.setStart(node, m.index); range.setEnd(node, m.index+m[0].length);
+      const rs=range.getClientRects(); if(!rs.length) continue;
+      const r=rs[0]; if(r.width<0.1) continue;
+      if(cl && (r.left < cl.left-0.5 || r.right > cl.right+0.5 || r.bottom < cl.top || r.top > cl.bottom)) continue;
+      const word = up ? m[0].toUpperCase() : m[0];
+      const base = r.bottom - VEC_DESC*fs;
+      if(VEC_WIN.test(word)){
+        // samakan lebar kata dengan pratinjau: browser memakai kerning, sedangkan teks PDF digambar tanpa kerning
+        const tw=pdf.getStringUnitWidth(word, {doKerning:false})*fs*0.75*25.4/72, hs = tw>0 ? Math.min(1.25, Math.max(0.8, r.width*k/tw)) : 1;
+        pdf.text(word, X(r.left), Y(base), {horizontalScale: hs});
+      } else {
+        const sc=5, cv=document.createElement('canvas');
+        cv.width=Math.ceil(r.width*sc)+4; cv.height=Math.ceil(r.height*sc)+4;
+        const g=cv.getContext('2d'); g.scale(sc,sc);
+        g.font=`${s.fontStyle} ${s.fontWeight} ${fs}px ${s.fontFamily}`; g.fillStyle=s.color; g.textBaseline='alphabetic';
+        g.fillText(word, 0, r.height - VEC_DESC*fs);
+        pdf.addImage(cv.toDataURL('image/png'), 'PNG', X(r.left), Y(r.top), cv.width/sc*k, cv.height/sc*k, undefined, 'FAST');
+      }
+      if(under){
+        const y=Y(base + 0.1*fs);
+        pdf.setDrawColor(col.r, col.g, col.b); pdf.setLineWidth(Math.max(0.05*fs*k, 0.15));
+        const x0 = ul && Math.abs(ul.y-y)<0.2 && ul.el===el ? ul.x : X(r.left);
+        pdf.line(x0, y, X(r.right), y);
+        ul={y, x:X(r.right), el};
+      }
+    }
+  }
+}
+
+const inFrame = (()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
+if(inFrame || window.claude){ $('printBtn').style.display='none'; }
+$('printBtn').addEventListener('click', async ()=>{ await flushRender(); window.print(); });
+
+$('saveJsonBtn').addEventListener('click', async ()=>{
+  try{
+    const r=await saveBlob(new Blob([JSON.stringify(state)], {type:'application/json'}), safeName()+'-proyek.json');
+    setStatus(r==='declined'?'Unduhan dibatalkan.':'Berkas proyek tersimpan. Buka lagi dengan tombol Buka proyek.');
+  }catch(err){ setStatus('Gagal menyimpan: '+err.message); }
+});
+$('loadJsonBtn').addEventListener('click', ()=>$('jsonInput').click());
+$('jsonInput').addEventListener('change', async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{ state=normalize(JSON.parse(await f.text())); syncForm(); schedule(20); queueSave(); setStatus('Proyek dimuat.'); }
+  catch(err){ setStatus('Berkas tidak valid: '+err.message); }
+  e.target.value='';
+});
+$('resetBtn').addEventListener('click', e=>confirmClick(e.currentTarget, 'Klik lagi untuk mengosongkan', ()=>{
+  state=defaultState(); openBabs.clear(); openBabs.add(0); syncForm(); schedule(20); queueSave(); setStatus('Semua isian dikosongkan.');
+}));
+
+/* ===================== MOBILE TABS ===================== */
+const tabForm=$('tabForm'), tabPreview=$('tabPreview'), previewPanel=$('previewPanel');
+tabForm.onclick=()=>{ tabForm.classList.add('active'); tabPreview.classList.remove('active'); formPanel.classList.remove('hide-mobile'); previewPanel.classList.add('hide-mobile'); };
+tabPreview.onclick=()=>{ tabPreview.classList.add('active'); tabForm.classList.remove('active'); previewPanel.classList.remove('hide-mobile'); formPanel.classList.add('hide-mobile'); applyZoom(); };
+if(window.innerWidth<=880) previewPanel.classList.add('hide-mobile');
+
+/* ===================== SAKELAR PROPOSAL / TESIS LENGKAP ===================== */
+function updateModeUI(){
+  const on=state.fullTesis;
+  $('fullToggle').checked=on;
+  $('modeCard').classList.toggle('on', on);
+  const last = ROMAN(Math.max(CFG.coreBabs, state.babs.length));
+  $('modeDesc').textContent = on
+    ? 'Sekarang: mode Tesis Lengkap, Bab I–V ikut diisi dan dicetak. Matikan untuk kembali ke proposal.'
+    : 'Sekarang: mode Proposal, hanya Bab I–III yang diisi dan dicetak.';
+  $('babSummary').textContent = on ? `Bab I – ${last} (Tesis Lengkap)` : 'Bab I – III (Proposal)';
+}
+function setFull(on){
+  if(state.fullTesis===on) return;
+  state.fullTesis=on;
+  const from = on ? MODEDEF.prop : MODEDEF.tes, to = on ? MODEDEF.tes : MODEDEF.prop;
+  const notes=[];
+  if(String(state.jenis).trim().toUpperCase()===from.jenis){ state.jenis=to.jenis; notes.push(`jenis karya → ${to.jenis}`); }
+  if(String(state.teksSetuju).trim()===from.setuju){ state.teksSetuju=to.setuju; notes.push('kalimat persetujuan pembimbing'); }
+  if(on){
+    // kelengkapan tesis seperti pada contoh laporan
+    [['incPengesahan','Lembar Pengesahan'],['incAbstrak','Abstrak'],['incAbstract','Abstract'],['incLampiran','Lampiran']]
+      .forEach(([k,l])=>{ if(!state[k]){ state[k]=true; notes.push(l+' diaktifkan'); } });
+    [3,4].forEach(i=>openBabs.add(i));
+  }
+  syncForm(); schedule(30); queueSave();
+  setStatus((on?'Bab IV–V aktif.':'Kembali ke mode Proposal; isi Bab IV–V tetap tersimpan.') + (notes.length?' Diubah: '+notes.join(', ')+'.':''));
+  if(on){ const d=document.querySelector('details[data-bab="3"]'); if(d) d.scrollIntoView({block:'start', behavior:'smooth'}); }
+}
+$('fullToggle').addEventListener('change', e=>setFull(e.target.checked));
+
+/* ===================== CONTOH DATA (fiktif) ===================== */
+function diagramPng(){
+  const cv=document.createElement('canvas'); cv.width=1500; cv.height=640;
+  const g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,1500,640);
+  const steps=[['Masalah','Keterlambatan','pembayaran'],['Data','Riwayat akademik','& pembayaran'],['Pemodelan','Random Forest',''],['Evaluasi','Akurasi, presisi,','recall, F1'],['Hasil','Prediksi &','rekomendasi']];
+  const w=230, h=190, gap=62, x0=(1500-(steps.length*w+(steps.length-1)*gap))/2, y=200;
+  g.font='bold 26px Arial'; g.textAlign='center';
+  g.fillStyle='#13242e'; g.fillText('Kerangka Pemikiran Penelitian', 750, 90);
+  steps.forEach((s,i)=>{
+    const x=x0+i*(w+gap);
+    g.fillStyle=i===2?'#dbe7f3':'#f3efe8'; g.strokeStyle='#1F497D'; g.lineWidth=3;
+    g.beginPath(); g.roundRect(x,y,w,h,18); g.fill(); g.stroke();
+    g.fillStyle='#1F497D'; g.font='bold 27px Arial'; g.fillText(s[0], x+w/2, y+62);
+    g.fillStyle='#222'; g.font='22px Arial'; g.fillText(s[1], x+w/2, y+108); g.fillText(s[2], x+w/2, y+140);
+    if(i<steps.length-1){
+      const ax=x+w+8, bx=x+w+gap-8, ay=y+h/2;
+      g.strokeStyle='#8a3324'; g.lineWidth=4; g.beginPath(); g.moveTo(ax,ay); g.lineTo(bx-12,ay); g.stroke();
+      g.fillStyle='#8a3324'; g.beginPath(); g.moveTo(bx,ay); g.lineTo(bx-16,ay-10); g.lineTo(bx-16,ay+10); g.closePath(); g.fill();
+    }
+  });
+  g.fillStyle='#555'; g.font='italic 21px Arial'; g.fillText('Metodologi CRISP-DM: business understanding → data understanding → data preparation → modeling → evaluation', 750, 500);
+  return {src:cv.toDataURL('image/png'), ar:1500/640};
+}
+function fillExample(){
+  const full=state.fullTesis, s=defaultState();
+  s.fullTesis=full;
+  if(full){ s.jenis=MODEDEF.tes.jenis; s.teksSetuju=MODEDEF.tes.setuju; s.incPengesahan=true; s.incLampiran=true; }
+  Object.assign(s, {
+    judul:'Penerapan Algoritma *Random Forest* untuk Prediksi Keterlambatan Pembayaran Biaya Kuliah Mahasiswa',
+    penulis:'Rizky Ananda Putra', nim:'2412500123', tanggal:'15 Desember 2026',
+    s1Nama:'Dr. Siti Rahmawati, M.Kom.', s1Nip:'0412078801', s2Nama:'Dr. Ahmad Fauzi, M.T.I.', s2Nip:'0415038502',
+    pb1Nama:'Prof. Dr. Bambang Setiawan, M.Kom.', pb1Nip:'0420117001', pb2Nama:'Dr. Maya Kartika, M.Kom.', pb2Nip:'0402098603',
+    incAbstrak:true, incAbstract:true,
+    abstrakId:'Keterlambatan pembayaran biaya kuliah berdampak langsung pada arus kas perguruan tinggi dan pada kelancaran studi mahasiswa. Selama ini penanganan dilakukan setelah keterlambatan terjadi, sehingga bagian keuangan tidak memiliki waktu yang cukup untuk melakukan pendampingan.\n\nPenelitian ini bertujuan membangun model prediksi keterlambatan pembayaran menggunakan algoritma *Random Forest* dengan tahapan CRISP-DM. Data yang digunakan adalah riwayat akademik dan riwayat pembayaran mahasiswa. Model dievaluasi dengan *k-fold cross validation* menggunakan metrik akurasi, presisi, *recall* dan *F1-score*.',
+    kataKunciId:'machine learning, random forest, prediksi, CRISP-DM',
+    abstrakEn:'Late tuition payment directly affects a university\'s cash flow and students\' study progress. So far it has been handled only after the delay occurs, leaving the finance office little time to assist students.\n\nThis research aims to build a prediction model for late tuition payment using the Random Forest algorithm following the CRISP-DM stages. The data consist of students\' academic and payment histories. The model is evaluated with k-fold cross validation using accuracy, precision, recall and F1-score.',
+    kataKunciEn:'machine learning, random forest, prediction, CRISP-DM',
+    kataPengantar:'Puji dan syukur ke hadirat Tuhan Yang Maha Esa yang telah melimpahkan rahmat dan karunia-Nya sehingga penulis dapat menyelesaikan '+(full?'tesis':'proposal tesis')+' ini. Penyusunan '+(full?'tesis':'proposal tesis')+' ini merupakan salah satu syarat dalam menyelesaikan Program Pendidikan Strata 2 Program Studi Magister Teknik Informatika.\n\nPenulis menyadari bahwa tanpa bimbingan, dukungan dan doa dari banyak pihak, penulisan ini tidak akan selesai dengan baik. Pada kesempatan ini penulis menyampaikan terima kasih kepada:\n1. Rektor '+s.universitas+'.\n2. Dekan '+s.fakultas+'.\n3. Ketua '+progLineOf(s)+'.\n4. Dosen Pembimbing I dan Dosen Pembimbing II yang telah meluangkan waktu untuk memberikan bimbingan, masukan dan motivasi.\n5. Keluarga dan rekan seperjuangan yang selalu memberikan semangat.\n\nPenulis menyadari bahwa tulisan ini masih jauh dari sempurna. Oleh karena itu kritik dan saran yang membangun sangat penulis harapkan.',
+    pustaka:'L. Breiman, "Random Forests," *Machine Learning*, vol. 45, no. 1, pp. 5–32, 2001.\nJ. Han, M. Kamber, and J. Pei, *Data Mining: Concepts and Techniques*, 3rd ed. Waltham, MA: Morgan Kaufmann, 2012.\nC. Shearer, "The CRISP-DM model: The new blueprint for data mining," *Journal of Data Warehousing*, vol. 5, no. 4, pp. 13–22, 2000.\nF. Pedregosa et al., "Scikit-learn: Machine Learning in Python," *Journal of Machine Learning Research*, vol. 12, pp. 2825–2830, 2011.\nSugiyono, *Metode Penelitian Kuantitatif, Kualitatif, dan R&D*. Bandung: Alfabeta, 2019.'
+  });
+  const fig=diagramPng();
+  const b=s.babs;
+  b[0].items=[
+    H2('Latar Belakang'),
+    P('Pembayaran biaya kuliah yang tepat waktu merupakan salah satu faktor penting dalam menjaga keberlangsungan operasional perguruan tinggi. Keterlambatan pembayaran tidak hanya memengaruhi arus kas institusi, tetapi juga dapat menghambat mahasiswa dalam mengikuti kegiatan akademik seperti pengisian rencana studi dan ujian.\n\nSaat ini penanganan keterlambatan pembayaran masih bersifat reaktif, yaitu bagian keuangan baru melakukan tindakan setelah tenggat waktu terlewati. Pendekatan *machine learning* memungkinkan institusi mengenali pola mahasiswa yang berpotensi terlambat lebih awal, sehingga pendampingan dapat diberikan sebelum masalah terjadi.'),
+    H2('Rumusan Masalah'),
+    P('Berdasarkan latar belakang pada sub-bab 1.1, rumusan masalah dalam penelitian ini adalah:\n1. Bagaimana membangun model prediksi keterlambatan pembayaran biaya kuliah menggunakan algoritma *Random Forest*?\n2. Atribut apa saja yang paling berpengaruh terhadap keterlambatan pembayaran?\n3. Bagaimana kinerja model berdasarkan metrik akurasi, presisi, *recall* dan *F1-score*?'),
+    H2('Ruang Lingkup Penelitian'),
+    P('Untuk membatasi ruang lingkup penelitian, penulis memberikan batasan sebagai berikut.\n1. Data yang digunakan adalah data mahasiswa program sarjana pada satu perguruan tinggi.\n2. Algoritma yang digunakan adalah *Random Forest* dengan pembanding *Decision Tree*.\n3. Penelitian tidak membahas aspek sistem pembayaran daring.'),
+    H2('Tujuan Penelitian'),
+    P('1. Menghasilkan model prediksi keterlambatan pembayaran biaya kuliah.\n2. Mengidentifikasi atribut yang paling berpengaruh terhadap keterlambatan.\n3. Mengukur kinerja model dengan metrik evaluasi klasifikasi.'),
+    H2('Manfaat Penelitian'),
+    P('1. Bagi institusi, hasil penelitian dapat menjadi dasar sistem peringatan dini bagi bagian keuangan.\n2. Bagi mahasiswa, pendampingan dapat diberikan lebih awal sebelum terjadi kendala akademik.\n3. Bagi peneliti selanjutnya, penelitian ini dapat menjadi rujukan penerapan *machine learning* di bidang pendidikan.')
+  ];
+  b[1].items=[
+    H2('Kajian Pustaka'),
+    H3('Definisi *Machine Learning*'),
+    P('*Machine learning* adalah cabang kecerdasan buatan yang mempelajari pola dari data untuk membuat prediksi atau keputusan tanpa diprogram secara eksplisit. Menurut Han dkk. [2], teknik klasifikasi digunakan untuk memetakan data ke dalam kelas yang telah ditentukan berdasarkan atribut-atributnya.'),
+    H3('Algoritma *Random Forest*'),
+    P('*Random Forest* merupakan metode *ensemble* yang membangun banyak pohon keputusan dari sampel acak data dan subset acak atribut, kemudian menggabungkan hasilnya melalui pemungutan suara mayoritas [1]. Pendekatan ini mengurangi risiko *overfitting* yang sering terjadi pada pohon keputusan tunggal.'),
+    H3('Metode CRISP-DM'),
+    P('CRISP-DM (*Cross-Industry Standard Process for Data Mining*) adalah kerangka kerja penambangan data yang terdiri atas enam tahap: *business understanding*, *data understanding*, *data preparation*, *modeling*, *evaluation* dan *deployment* [3].'),
+    H2('Penelitian Terdahulu'),
+    P('Bagian ini memuat ringkasan penelitian sebelumnya yang relevan, mencakup peneliti, tahun, metode, dan hasil, serta posisi penelitian ini dibandingkan penelitian-penelitian tersebut.'),
+    H2('Kerangka Pemikiran'),
+    P('Kerangka pemikiran penelitian ini digambarkan pada Gambar 2.1. Penelitian diawali dari identifikasi masalah keterlambatan pembayaran, dilanjutkan dengan pengumpulan data, pemodelan, evaluasi, hingga menghasilkan prediksi dan rekomendasi.'),
+    {t:'img', src:fig.src, ar:fig.ar, w:100, cap:'Kerangka Pemikiran Penelitian'}
+  ];
+  b[2].items=[
+    H2('Lokasi Penelitian'),
+    P('Penelitian dilaksanakan pada bagian keuangan dan bagian akademik sebuah perguruan tinggi swasta di Jakarta.'),
+    H2('Tahapan Penelitian'),
+    P('Tahapan penelitian mengikuti metode CRISP-DM sebagai berikut.\n1. *Business understanding*: menentukan tujuan bisnis dan kriteria keberhasilan.\n2. *Data understanding*: mengumpulkan dan menelaah data riwayat akademik dan pembayaran.\n3. *Data preparation*: membersihkan data, menangani nilai kosong dan melakukan seleksi atribut.\n4. *Modeling*: membangun model *Random Forest* menggunakan pustaka scikit-learn [4].\n5. *Evaluation*: menguji model dengan *k-fold cross validation*.'),
+    H2('Desain yang Diusulkan'),
+    P('Model yang diusulkan menerima masukan berupa atribut akademik dan riwayat pembayaran, kemudian menghasilkan prediksi status pembayaran semester berikutnya: tepat waktu atau terlambat.'),
+    H2('Jadwal Penelitian'),
+    P('Jadwal pelaksanaan penelitian disajikan pada Tabel 3.1.'),
+    {t:'tbl', cap:'Jadwal Penelitian', data:'No | Kegiatan | Bulan 1 | Bulan 2 | Bulan 3 | Bulan 4\n1 | Studi literatur | ✓ | | |\n2 | Pengumpulan data | ✓ | ✓ | |\n3 | Persiapan data | | ✓ | |\n4 | Pemodelan dan evaluasi | | | ✓ |\n5 | Penulisan laporan | | | ✓ | ✓'}
+  ];
+  {
+    b[3].items=[
+      H2('Hasil Implementasi'),
+      P('Model dibangun menggunakan bahasa pemrograman Python dengan lingkungan pengujian seperti pada Tabel 4.1.'),
+      {t:'tbl', cap:'Spesifikasi Lingkungan Pengujian', data:'Komponen | Spesifikasi\nProsesor | Intel Core i7\nMemori | 16 GB\nBahasa pemrograman | Python 3.11\nPustaka | scikit-learn, pandas'},
+      H2('Pengujian'),
+      P('Pengujian dilakukan dengan *10-fold cross validation*. Hasil setiap lipatan dicatat dalam *confusion matrix* untuk menghitung akurasi, presisi, *recall* dan *F1-score*.'),
+      H2('Pembahasan'),
+      P('Pembahasan menguraikan keterkaitan hasil pengujian dengan rumusan masalah, membandingkan kinerja *Random Forest* dengan *Decision Tree*, serta menjelaskan atribut yang paling berpengaruh berdasarkan nilai *feature importance*.')
+    ];
+    b[4].items=[
+      H2('Kesimpulan'),
+      P('Berdasarkan hasil penelitian dan pembahasan, dapat disimpulkan bahwa:\n1. Model *Random Forest* dapat dibangun dari data riwayat akademik dan pembayaran mahasiswa.\n2. Atribut yang paling berpengaruh dapat diidentifikasi melalui nilai *feature importance*.\n3. Kinerja model diukur dengan akurasi, presisi, *recall* dan *F1-score*.'),
+      H2('Saran'),
+      P('1. Menambahkan data dari beberapa tahun akademik agar model lebih stabil.\n2. Membandingkan dengan algoritma lain seperti *Gradient Boosting*.\n3. Mengintegrasikan model ke sistem informasi akademik sebagai peringatan dini.')
+    ];
+    s.lampiran=[{judul:'Surat Keterangan Penelitian', isi:'Unggah hasil pindai surat keterangan penelitian dari instansi tempat penelitian.', imgs:[]},{judul:'Kode Program', isi:'Potongan kode program utama untuk pelatihan model.', imgs:[]}];
+  }
+  return s;
+}
+$('exampleBtn').addEventListener('click', e=>{
+  const hasData = String(state.judul).trim() || state.babs.some(b=>b.items.some(i=>(i.text||i.data||i.src)));
+  const go=()=>{ state=normalize(fillExample()); openBabs.clear(); openBabs.add(0); syncForm(); schedule(20); queueSave(); setStatus('Contoh data fiktif dimuat. Ganti dengan data Anda.'); };
+  if(hasData) confirmClick(e.currentTarget, 'Timpa isian? Klik lagi', go); else go();
+});
+
+/* ===================== INIT ===================== */
+(async ()=>{
+  try{
+    let raw=await store.get(CFG.key), full=null;
+    if(!raw) for(const [k,f] of CFG.oldKeys){ const r=await store.get(k); if(r){ raw=r; full=f; break; } }
+    if(raw){ const o=JSON.parse(raw); if(full!==null) o.fullTesis=full; state=normalize(o); setStatus('Isian terakhir dipulihkan dari penyimpanan browser.'); }
+  }catch(e){}
+  syncForm();
+  try{ await document.fonts.ready; }catch(e){}
+  render();
+  if(document.fonts) document.fonts.addEventListener('loadingdone', ()=>schedule(100));
+})();
+}
+</script>
+</body>
+</html>
