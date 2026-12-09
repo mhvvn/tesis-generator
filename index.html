@@ -5,7 +5,9 @@
 <title>Generator Tesis</title>
 <meta name="claude:search" content="Form generator proposal tesis dan tesis lengkap berbahasa Indonesia. Mulai dari proposal Bab I–III, lalu aktifkan Bab IV–V dengan satu sakelar; isi identitas, bab, gambar, tabel dan daftar pustaka, lihat pratinjau A4 terpaginasi dengan daftar isi otomatis, lalu unduh PDF. Mirip template skripsi atau tesis Word.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22bg%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23e0532f%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a3324%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22url(%23bg)%22/%3E%3Cpath d=%22M18 10h20l10 10v32a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z%22 fill=%22%23fff%22/%3E%3Cpath d=%22M38 10v8a2 2 0 0 0 2 2h8z%22 fill=%22%23f6c7b8%22/%3E%3Crect x=%2221%22 y=%2227%22 width=%2221%22 height=%224%22 rx=%222%22 fill=%22%232b5c8a%22/%3E%3Crect x=%2221%22 y=%2235%22 width=%2221%22 height=%224%22 rx=%222%22 fill=%22%23f2a93b%22/%3E%3Crect x=%2221%22 y=%2243%22 width=%2214%22 height=%224%22 rx=%222%22 fill=%22%232f9e6e%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap">
 <style>
@@ -59,7 +61,7 @@
   @keyframes spin{to{transform:rotate(360deg);}}
   @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s;}.btn{transition:none;}}
 
-  /* menu Proyek */
+  /* menu Download */
   .menu{position:relative;}
   .menu > summary{list-style:none;}
   .menu > summary::-webkit-details-marker{display:none;}
@@ -326,7 +328,7 @@
   </div>
   <div class="status-slot"><div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div></div>
   <div class="actions">
-    <button class="btn btn-dark" id="loadJsonBtn" type="button" title="Buka berkas proyek (.json) yang pernah disimpan">Upload</button>
+    <button class="btn btn-dark" id="loadJsonBtn" type="button" title="Buka file backup (.json) yang pernah disimpan">Upload</button>
     <button class="btn btn-danger" id="resetBtn" type="button" title="Kosongkan semua isian">Clear</button>
     <button class="btn btn-blue" id="printBtn" type="button" title="Cetak langsung dari browser; bisa juga Simpan sebagai PDF di dialog cetak">Print</button>
     <details class="menu" id="dlMenu">
@@ -335,7 +337,7 @@
         <button type="button" id="downloadBtn">PDF <small>.pdf</small></button>
         <button type="button" id="docxBtn" title="Dokumen Word asli: teks bisa disunting, Daftar Isi tertaut">Word <small>.docx</small></button>
         <hr>
-        <button type="button" id="saveJsonBtn" title="Simpan isian untuk dibuka lagi dengan tombol Upload">Proyek <small>.json</small></button>
+        <button type="button" id="saveJsonBtn" title="Simpan semua isian ke file, buka lagi dengan tombol Upload">Backup data <small>.json</small></button>
       </div>
     </details>
     <input type="file" id="jsonInput" accept="application/json,.json" hidden>
@@ -2053,14 +2055,14 @@ $('printBtn').addEventListener('click', async ()=>{ await flushRender(); window.
 
 $('saveJsonBtn').addEventListener('click', async ()=>{
   try{
-    const r=await saveBlob(new Blob([JSON.stringify(state)], {type:'application/json'}), safeName()+'-proyek.json');
-    setStatus(r==='declined'?'Unduhan dibatalkan.':'Berkas proyek tersimpan. Buka lagi dengan tombol Upload.');
+    const r=await saveBlob(new Blob([JSON.stringify(state)], {type:'application/json'}), safeName()+'-backup.json');
+    setStatus(r==='declined'?'Unduhan dibatalkan.':'Backup data tersimpan. Buka lagi dengan tombol Upload.');
   }catch(err){ setStatus('Gagal menyimpan: '+err.message); }
 });
 $('loadJsonBtn').addEventListener('click', ()=>$('jsonInput').click());
 $('jsonInput').addEventListener('change', async e=>{
   const f=e.target.files[0]; if(!f) return;
-  try{ state=normalize(JSON.parse(await f.text())); syncForm(); schedule(20); queueSave(); setStatus('Proyek dimuat.'); }
+  try{ state=normalize(JSON.parse(await f.text())); syncForm(); schedule(20); queueSave(); setStatus('Backup data dimuat.'); }
   catch(err){ setStatus('Berkas tidak valid: '+err.message); }
   e.target.value='';
 });
