@@ -10,142 +10,195 @@
 <style>
   /*
   VOICE: tenang dan formal, seperti meja kerja penulisan tesis.
-  IDEA: formulir di kiri, naskah cetak A4 yang benar-benar terpaginasi di kanan.
-  PICTURE: halaman-halaman tesis itu sendiri (pratinjau sesuai hasil PDF).
-  COLOUR and TYPE: kertas putih, panel krem, aksen merah bata (tampilan generator asli); naskah Times New Roman.
-  LAYOUT: dua kolom (form | pratinjau), tab di layar sempit.
+  IDEA: header ringkas berisi aksi, formulir di kiri, naskah A4 terpaginasi di kanan.
+  LAYOUT: header (aksi + status) · dua kolom yang menggulir sendiri-sendiri · footer di akhir formulir.
+          Tidak ada bar melayang yang menutupi isian; di layar sempit menjadi tab.
+  COLOUR and TYPE: netral hangat, aksen merah bata; naskah Times New Roman.
   */
   :root{
-    --ink:#1c1b1a; --paper:#fdfcfb; --line:#e4dfd8; --accent:#8a3324; --accent-ink:#5e2118;
-    --muted:#6f6a65; --panel:#f6f3ee; --focus:#8a3324;
+    --ink:#1f1d1b; --paper:#fff; --bg:#f6f5f2; --line:#e6e2db; --line-2:#d9d4cb;
+    --accent:#8a3324; --accent-ink:#6e2519; --accent-soft:#fbf2ef;
+    --muted:#6b6660; --panel:#f6f5f2; --focus:#8a3324; --r:8px;
     --mt:2.5cm; --mb:2.5cm; --ml:4cm; --mr:3cm; --lh:2.3;
   }
   *{box-sizing:border-box;}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--panel);}
-  .app{display:flex;min-height:100vh;}
-  .form-panel{width:46%;min-width:360px;max-width:660px;background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;height:100vh;padding:28px 24px 0;}
-  .preview-panel{flex:1;min-width:0;overflow:auto;height:100vh;background:#e9e4dc;}
-  .pv-bar{position:sticky;top:0;left:0;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 18px;background:rgba(233,228,220,.94);border-bottom:1px solid #dcd5ca;font-size:13px;color:var(--muted);}
-  .pv-bar select{width:auto;padding:5px 8px;font-size:13px;}
-  #preview{padding:26px 0 60px;display:flex;flex-direction:column;align-items:center;}
-  @media (max-width:880px){
-    .app{flex-direction:column;}
-    .form-panel,.preview-panel{width:100%;max-width:none;min-width:0;height:auto;overflow:visible;}
-    .tabs{display:flex;}
-    .form-panel.hide-mobile,.preview-panel.hide-mobile{display:none;}
-  }
-  .tabs{display:none;position:sticky;top:0;background:var(--panel);z-index:20;border-bottom:1px solid var(--line);}
-  .tabs button{flex:1;padding:14px;border:none;background:transparent;font-weight:600;color:var(--muted);cursor:pointer;font-size:15px;}
-  .tabs button.active{color:var(--accent-ink);border-bottom:2px solid var(--accent);}
-  @media (max-width:880px){ .tabs{display:flex;} .export-bar{position:static;background:none;} .form-panel{padding-bottom:24px;} }
+  html,body{height:100%;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;color:var(--ink);background:var(--bg);
+    display:flex;flex-direction:column;overflow:hidden;}
 
-  h1.brand{font-size:21px;margin:0 0 4px;letter-spacing:.2px;}
-  p.sub{margin:0 0 22px;color:var(--muted);font-size:13.5px;line-height:1.55;}
-  .mode-card{display:flex;gap:14px;align-items:center;background:#fff;border:1.5px solid var(--accent);border-radius:10px;padding:14px 16px;margin:0 0 18px;}
-  .mode-card.on{background:#fff6f4;}
-  .mc-t{font-weight:700;font-size:14.5px;}
-  .mc-d{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5;}
-  .switch{position:relative;flex:none;width:52px;height:30px;margin:0;cursor:pointer;}
+  /* ---------- Header ---------- */
+  .topbar{flex:none;display:flex;align-items:center;gap:16px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:relative;z-index:30;}
+  .brand-wrap{display:flex;align-items:center;gap:10px;flex:none;min-width:0;}
+  .logo-mark{width:30px;height:30px;border-radius:7px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font:700 13px/1 Tinos,"Times New Roman",serif;letter-spacing:.3px;flex:none;}
+  h1.brand{font-size:15.5px;margin:0;line-height:1.2;font-weight:700;}
+  .brand-sub{font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;}
+  .status-slot{flex:1;min-width:0;display:flex;justify-content:center;}
+  .status-msg{font-size:12.5px;color:var(--accent-ink);background:var(--accent-soft);border:1px solid #f0dcd6;border-radius:6px;padding:5px 10px;line-height:1.45;
+    max-width:560px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;}
+  .status-msg:empty{display:none;}
+  .status-msg button{border:none;background:none;color:var(--accent-ink);font-weight:700;text-decoration:underline;cursor:pointer;font-size:12.5px;padding:0 2px;}
+  .actions{display:flex;align-items:center;gap:8px;flex:none;}
+
+  /* ---------- Tombol ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:7px;font-family:inherit;font-size:13px;font-weight:600;line-height:1;
+    cursor:pointer;white-space:nowrap;border:1px solid transparent;transition:background .12s,border-color .12s;}
+  .btn svg{width:15px;height:15px;flex:none;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:var(--accent-ink);}
+  .btn-outline{background:#fff;color:var(--accent-ink);border-color:var(--accent);}
+  .btn-outline:hover{background:var(--accent-soft);}
+  .btn-ghost{background:#fff;color:var(--ink);border-color:var(--line-2);}
+  .btn-ghost:hover{background:var(--bg);}
+  .btn:disabled{opacity:.6;cursor:wait;}
+  .spinner{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite;}
+  .spinner.dark{border-color:rgba(0,0,0,.15);border-top-color:var(--accent);}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s;}.btn{transition:none;}}
+
+  /* menu Proyek */
+  .menu{position:relative;}
+  .menu > summary{list-style:none;}
+  .menu > summary::-webkit-details-marker{display:none;}
+  .menu > summary .car{font-size:10px;color:var(--muted);}
+  .menu-list{position:absolute;right:0;top:calc(100% + 6px);width:230px;background:#fff;border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:0 8px 24px rgba(0,0,0,.12);padding:6px;z-index:40;}
+  .menu-list button{display:block;width:100%;text-align:left;border:none;background:none;border-radius:6px;padding:8px 10px;font-size:13px;cursor:pointer;color:var(--ink);font-family:inherit;}
+  .menu-list button:hover{background:var(--bg);}
+  .menu-list button.warn{color:#a33;}
+  .menu-list hr{border:none;border-top:1px solid var(--line);margin:5px 4px;}
+
+  /* ---------- Tata letak utama ---------- */
+  .tabs{display:none;flex:none;background:#fff;border-bottom:1px solid var(--line);}
+  .tabs button{flex:1;padding:11px;border:none;border-bottom:2px solid transparent;background:transparent;font-weight:600;color:var(--muted);cursor:pointer;font-size:14px;font-family:inherit;}
+  .tabs button.active{color:var(--accent-ink);border-bottom-color:var(--accent);}
+  .app{flex:1;min-height:0;display:flex;}
+  .form-panel{width:42%;min-width:380px;max-width:600px;background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;padding:18px 20px 0;display:flex;flex-direction:column;}
+  .form-main{flex:1;}
+  .preview-panel{flex:1;min-width:0;overflow:auto;background:#e7e4de;}
+  .pv-bar{position:sticky;top:0;left:0;z-index:5;display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 18px;background:#f1efeb;border-bottom:1px solid #dcd7cf;font-size:12.5px;color:var(--muted);}
+  .pv-bar select{width:auto;padding:4px 8px;font-size:12.5px;}
+  #preview{padding:24px 0 48px;display:flex;flex-direction:column;align-items:center;}
+
+  .form-footer{margin-top:18px;padding:14px 0 18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6;}
+  .form-footer b{color:var(--ink);font-weight:600;}
+
+  @media (max-width:880px){
+    body{display:block;overflow:visible;height:auto;}
+    .topbar{flex-wrap:wrap;gap:10px;padding:10px 14px;}
+    .status-slot{order:3;flex-basis:100%;justify-content:flex-start;}
+    .status-slot:has(.status-msg:empty){display:none;}
+    .actions{margin-left:auto;}
+    .tabs{display:flex;position:sticky;top:0;z-index:20;}
+    .app{flex-direction:column;}
+    .form-panel,.preview-panel{width:100%;max-width:none;min-width:0;height:auto;overflow:visible;border-right:none;}
+    .form-panel{padding:14px 14px 0;}
+    .form-panel.hide-mobile,.preview-panel.hide-mobile{display:none;}
+    .pv-bar{top:44px;}
+  }
+  @media (max-width:600px){
+    .brand-sub,.btn .lg{display:none;}
+    .btn{padding:0 11px;}
+    .actions{width:100%;margin-left:0;}
+    .actions > .btn,.actions > .menu{flex:1;}
+    .menu > summary{width:100%;}
+    .menu-list{left:0;right:auto;}
+    .grid4{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}
+  }
+
+  /* ---------- Mode Proposal / Tesis ---------- */
+  .mode-card{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 14px;}
+  .mode-card.on{border-color:var(--accent);background:var(--accent-soft);}
+  .mc-t{font-weight:600;font-size:13.5px;}
+  .mc-d{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.45;}
+  .switch{position:relative;flex:none;width:40px;height:22px;margin:0;cursor:pointer;}
   .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;}
-  .switch .sl{position:absolute;inset:0;background:#cfc8bd;border-radius:30px;transition:background .15s;pointer-events:none;}
-  .switch .sl:before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s;}
+  .switch .sl{position:absolute;inset:0;background:#cdc6bb;border-radius:22px;transition:background .15s;pointer-events:none;}
+  .switch .sl:before{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s;}
   .switch input:checked + .sl{background:var(--accent);}
-  .switch input:checked + .sl:before{transform:translateX(22px);}
+  .switch input:checked + .sl:before{transform:translateX(18px);}
   .switch input:focus-visible + .sl{box-shadow:0 0 0 3px rgba(138,51,36,.3);}
   @media (prefers-reduced-motion:reduce){.switch .sl,.switch .sl:before{transition:none;}}
-  .lock-card{border:1.5px dashed #d8cfc2;border-radius:9px;margin:12px 0;padding:14px;background:#faf8f4;text-align:center;}
-  .lock-card .lt1{font-weight:700;font-size:13.5px;}
-  .lock-card .lt2{font-size:12.5px;color:var(--muted);margin:4px 0 10px;line-height:1.5;}
+  .lock-card{border:1px dashed var(--line-2);border-radius:var(--r);margin:12px 0;padding:14px;background:#fbfaf8;text-align:center;}
+  .lock-card .lt1{font-weight:600;font-size:13px;}
+  .lock-card .lt2{font-size:12px;color:var(--muted);margin:4px 0 10px;line-height:1.5;}
 
-  .section{margin-bottom:16px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden;}
-  .section > summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;font-size:14.5px;display:flex;align-items:center;justify-content:space-between;background:#fff;}
+  /* ---------- Kartu bagian (accordion) ---------- */
+  .group-label{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px;}
+  .section{margin-bottom:8px;border:1px solid var(--line);border-radius:var(--r);background:#fff;}
+  .section > summary{list-style:none;cursor:pointer;padding:11px 14px;font-weight:600;font-size:13.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:var(--r);}
+  .section > summary:hover{background:#fcfbf9;}
   .section > summary::-webkit-details-marker{display:none;}
-  .section > summary:after{content:"▾";color:var(--muted);transition:transform .15s;}
-  .section:not([open]) > summary:after{transform:rotate(-90deg);}
-  .section-body{padding:2px 16px 18px;}
+  .section > summary:after{content:"";width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s;flex:none;}
+  .section:not([open]) > summary:after{transform:rotate(-45deg);}
+  .section[open] > summary{border-bottom:1px solid var(--line);border-radius:var(--r) var(--r) 0 0;}
+  .section-body{padding:4px 14px 16px;}
 
-  label{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:12px 0 5px;}
-  label.row-label{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);font-size:13.5px;}
-  label.row-label input{width:16px;height:16px;margin:0;}
+  label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 5px;}
+  label.row-label{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--ink);font-size:13px;}
+  label.row-label input{width:15px;height:15px;margin:0;accent-color:var(--accent);}
   input[type=text],input[type=number],textarea,select{
-    width:100%;padding:9px 10px;border:1px solid #d8d2c8;border-radius:7px;font-size:14px;
-    font-family:inherit;background:#fffdfa;color:var(--ink);
+    width:100%;padding:7px 10px;border:1px solid var(--line-2);border-radius:6px;font-size:13.5px;
+    font-family:inherit;background:#fff;color:var(--ink);
   }
-  input:focus,textarea:focus,select:focus,button:focus-visible{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(138,51,36,.14);}
+  input[type=file]{font-size:12.5px;max-width:100%;}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(138,51,36,.12);}
+  button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;}
   textarea{resize:vertical;min-height:70px;line-height:1.5;}
   textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;white-space:pre;overflow-x:auto;}
   .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;}
   .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px;}
   .hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.5;}
-  .hint code{background:#f1ece3;border-radius:4px;padding:0 4px;font-size:11.5px;}
+  .hint code{background:#f1eee8;border-radius:4px;padding:0 4px;font-size:11.5px;}
   .divider{height:1px;background:var(--line);margin:16px 0 4px;}
-  .subhead{font-size:12px;font-weight:700;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 0;}
+  .subhead{font-size:11.5px;font-weight:700;color:var(--accent-ink);text-transform:uppercase;letter-spacing:.4px;margin:18px 0 0;}
 
-  /* bab builder */
-  .bab-card{border:1px solid #e2dccf;border-radius:9px;margin:12px 0;background:#fbfaf7;}
-  .bab-card > summary{list-style:none;cursor:pointer;padding:11px 12px;font-weight:700;font-size:13.5px;display:flex;gap:8px;align-items:center;}
+  /* ---------- Penyusun bab ---------- */
+  .bab-card{border:1px solid var(--line);border-radius:var(--r);margin:10px 0;background:#fbfaf8;}
+  .bab-card > summary{list-style:none;cursor:pointer;padding:10px 12px;font-weight:600;font-size:13px;display:flex;gap:8px;align-items:center;}
   .bab-card > summary::-webkit-details-marker{display:none;}
-  .bab-card > summary .cnt{margin-left:auto;font-weight:500;font-size:12px;color:var(--muted);}
+  .bab-card > summary .cnt{margin-left:auto;font-weight:500;font-size:11.5px;color:var(--muted);white-space:nowrap;}
   .bab-body{padding:0 12px 12px;}
   .bab-head{display:flex;align-items:center;gap:8px;}
   .bab-head input{font-weight:700;text-transform:uppercase;}
-  .it{background:#fff;border:1px solid #ebe5da;border-radius:8px;padding:8px;margin-top:8px;}
-  .it-h2{border-left:4px solid var(--accent);}
-  .it-h3{border-left:4px solid #c99a8f;margin-left:18px;}
+  .it{background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px;margin-top:8px;}
+  .it-h2{border-left:3px solid var(--accent);}
+  .it-h3{border-left:3px solid #c99a8f;margin-left:16px;}
   .it-bar{display:flex;align-items:center;gap:6px;}
-  .it-bar input[type=text]{padding:7px 9px;}
+  .it-bar input[type=text]{padding:6px 9px;}
   .it-h2 .it-bar input{font-weight:700;}
   .it-h3 .it-bar input{font-weight:600;}
   .it textarea{margin-top:6px;}
-  .tag{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap;min-width:34px;}
+  .tag{flex:none;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;min-width:34px;}
   .tag.fig,.tag.tbl{color:#1F497D;}
   .grow{flex:1;}
   .tools{display:flex;gap:3px;flex:none;}
-  .ib{border:1px solid #ddd6cb;background:#fff;border-radius:6px;width:28px;height:28px;font-size:13px;cursor:pointer;color:var(--ink);padding:0;line-height:1;}
-  .ib:hover{background:#f1ece3;}
+  .ib{border:1px solid var(--line);background:#fff;border-radius:5px;width:26px;height:26px;font-size:12px;cursor:pointer;color:var(--ink);padding:0;line-height:1;}
+  .ib:hover{background:var(--bg);}
   .ib.del{color:#a33;}
   .ins-row,.add-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
   .ins-row[hidden]{display:none;}
-  .add-row{padding-top:10px;border-top:1px dashed #e2dccf;margin-top:12px;align-items:center;}
+  .add-row{padding-top:10px;border-top:1px dashed var(--line-2);margin-top:12px;align-items:center;}
   .add-row .lbl{font-size:12px;color:var(--muted);margin-right:2px;}
-  .chip{border:1px solid #d8d2c8;background:#fff;border-radius:16px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:var(--ink);}
-  .chip:hover{background:#fff1ee;border-color:var(--accent);}
+  .chip{border:1px solid var(--line-2);background:#fff;border-radius:14px;padding:4px 10px;font-size:12px;cursor:pointer;color:var(--ink);font-family:inherit;}
+  .chip:hover{background:var(--accent-soft);border-color:var(--accent);}
   .img-row{display:flex;gap:10px;align-items:center;margin-top:8px;}
-  .thumb{width:84px;height:62px;object-fit:contain;border:1px solid #e4dfd8;border-radius:5px;background:#faf8f4;flex:none;}
+  .thumb{width:80px;height:60px;object-fit:contain;border:1px solid var(--line);border-radius:5px;background:#faf8f4;flex:none;}
   .thumb.ph{display:flex;align-items:center;justify-content:center;text-align:center;font-size:10.5px;color:#aaa;}
   .img-row input[type=file]{font-size:12px;max-width:100%;}
-  .range{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;}
+  .range{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:6px;}
   .range input{flex:1;}
   .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;}
   .thumbs .tw{position:relative;}
   .thumbs .tw button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:1px solid #ddd;background:#fff;color:#a33;font-size:11px;cursor:pointer;padding:0;}
-  .mini-btn{border:1px solid #d8d2c8;background:#fff;border-radius:6px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--ink);white-space:nowrap;}
-  .mini-btn:hover{background:#f1ece3;}
+  .mini-btn{border:1px solid var(--line-2);background:#fff;border-radius:6px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--ink);white-space:nowrap;font-family:inherit;}
+  .mini-btn:hover{background:var(--bg);}
   .mini-btn.danger{color:#a33;border-color:#e4c7c2;}
-  .add-btn{margin-top:12px;width:100%;border:1.5px dashed var(--accent);color:var(--accent-ink);background:#fff6f4;border-radius:8px;padding:10px;font-size:13.5px;font-weight:600;cursor:pointer;}
-  .add-btn:hover{background:#fdecea;}
+  .add-btn{margin-top:12px;width:100%;border:1px dashed var(--accent);color:var(--accent-ink);background:#fff;border-radius:7px;padding:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .add-btn:hover{background:var(--accent-soft);}
 
-  .export-bar{position:sticky;bottom:0;background:linear-gradient(to top, var(--panel) 82%, transparent);padding:16px 0 14px;margin-top:8px;z-index:3;}
-  .btn-primary{width:100%;background:var(--accent);color:#fff;border:none;border-radius:9px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
-  .btn-primary:hover{background:var(--accent-ink);}
-  .btn-primary:disabled{opacity:.6;cursor:wait;}
-  .btn-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;}
-  .dl-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-  .btn-word{width:100%;background:#fff;color:var(--accent-ink);border:1.5px solid var(--accent);border-radius:9px;padding:12px 8px;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
-  .btn-word:hover{background:#f8f4ee;}
-  .btn-word:disabled{opacity:.6;cursor:wait;}
-  .spinner.dark{border-color:rgba(0,0,0,.15);border-top-color:var(--accent);}
-  .btn-secondary{width:100%;background:#fff;border:1px solid #d8d2c8;border-radius:9px;padding:10px 8px;font-size:13px;cursor:pointer;color:var(--ink);}
-  .btn-secondary:hover{background:#f8f4ee;}
-  .btn-secondary.warn{color:#a33;}
-  .spinner{width:15px;height:15px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite;}
-  @keyframes spin{to{transform:rotate(360deg);}}
-  @media (prefers-reduced-motion:reduce){.spinner{animation-duration:2s;}}
-  .status-msg{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px;min-height:18px;}
-  .status-msg button{border:none;background:none;color:var(--accent-ink);font-weight:700;text-decoration:underline;cursor:pointer;font-size:12.5px;}
-  .overlay{position:fixed;inset:0;background:rgba(28,27,26,.55);z-index:100;display:none;align-items:center;justify-content:center;}
+  .overlay{position:fixed;inset:0;background:rgba(28,27,26,.5);z-index:100;display:none;align-items:center;justify-content:center;}
   .overlay.on{display:flex;}
-  .overlay .box{background:#fff;border-radius:12px;padding:22px 26px;min-width:280px;text-align:center;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);}
+  .overlay .box{background:#fff;border-radius:10px;padding:20px 24px;min-width:280px;text-align:center;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.25);}
   .overlay .bar{height:6px;background:#eee;border-radius:3px;margin-top:12px;overflow:hidden;}
   .overlay .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s;}
   #measure{position:absolute;left:-10000px;top:0;visibility:hidden;}
@@ -238,8 +291,8 @@
 
   @media print{
     @page{size:A4;margin:0;}
-    html,body{background:#fff;}
-    .form-panel,.tabs,.pv-bar,.overlay{display:none !important;}
+    html,body{background:#fff;height:auto;overflow:visible;display:block;}
+    .topbar,.form-panel,.tabs,.pv-bar,.overlay{display:none !important;}
     .app{display:block;}
     .preview-panel{display:block !important;height:auto;overflow:visible;background:#fff;}
     #preview{zoom:1 !important;padding:0;display:block;}
@@ -250,6 +303,33 @@
 </head>
 <body>
 
+<header class="topbar">
+  <div class="brand-wrap">
+    <div class="logo-mark" aria-hidden="true">GT</div>
+    <div>
+      <h1 class="brand">Generator Tesis</h1>
+      <div class="brand-sub">Proposal &amp; tesis lengkap, siap PDF / Word</div>
+    </div>
+  </div>
+  <div class="status-slot"><div class="status-msg" id="statusMsg" role="status" aria-live="polite"></div></div>
+  <div class="actions">
+    <details class="menu" id="projectMenu">
+      <summary class="btn btn-ghost">Proyek <span class="car">▾</span></summary>
+      <div class="menu-list">
+        <button type="button" id="exampleBtn">Isi contoh data</button>
+        <button type="button" id="saveJsonBtn">Simpan proyek (.json)</button>
+        <button type="button" id="loadJsonBtn">Buka proyek (.json)</button>
+        <hr>
+        <button type="button" class="warn" id="resetBtn">Kosongkan semua</button>
+      </div>
+    </details>
+    <button class="btn btn-ghost" id="printBtn" type="button" title="Teks tajam dan bisa disalin; pilih Simpan sebagai PDF di dialog cetak">Cetak</button>
+    <button class="btn btn-outline" id="docxBtn" type="button" title="Dokumen Word asli (.docx): teks bisa disunting, Daftar Isi tertaut"><span><span class="lg">Unduh </span>Word</span></button>
+    <button class="btn btn-primary" id="downloadBtn" type="button"><span><span class="lg">Unduh </span>PDF</span></button>
+    <input type="file" id="jsonInput" accept="application/json,.json" hidden>
+  </div>
+</header>
+
 <div class="tabs" id="mobileTabs">
   <button id="tabForm" class="active">Isi Data</button>
   <button id="tabPreview">Pratinjau</button>
@@ -257,82 +337,14 @@
 
 <div class="app">
   <div class="form-panel" id="formPanel">
-    <h1 class="brand">Generator Tesis</h1>
-    <p class="sub">Susun proposal maupun tesis lengkap dalam satu tempat. Isi data di kiri; pratinjau di kanan sudah dipaginasi persis seperti hasil PDF, dan Daftar Isi, Daftar Tabel serta Daftar Gambar terisi otomatis beserta nomor halamannya. Format bawaan Times New Roman 12pt, spasi 2, margin kiri 4 cm / kanan 3 cm, dan bisa disesuaikan dengan pedoman kampus Anda di Pengaturan Format dan Penomoran Halaman.</p>
+   <div class="form-main">
     <div class="mode-card" id="modeCard">
       <label class="switch" title="Aktifkan Bab IV–V"><input type="checkbox" id="fullToggle" aria-describedby="modeDesc"><span class="sl"></span></label>
       <div class="mc-txt"><div class="mc-t" id="modeTitle">Aktifkan Bab IV–V (Tesis Lengkap)</div>
       <div class="mc-d" id="modeDesc">Sekarang: mode Proposal, hanya Bab I–III yang diisi dan dicetak.</div></div>
     </div>
 
-    <details class="section">
-      <summary>Pengaturan Format</summary>
-      <div class="section-body">
-        <div class="grid4">
-          <div><label>Atas (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mt" data-num></div>
-          <div><label>Bawah (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mb" data-num></div>
-          <div><label>Kiri (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.ml" data-num></div>
-          <div><label>Kanan (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mr" data-num></div>
-        </div>
-        <div class="grid2">
-          <div><label>Spasi baris isi</label>
-            <select data-field="fmt.spasi" data-num>
-              <option value="1">1</option><option value="1.15">1,15</option><option value="1.5">1,5</option><option value="2">2 (seperti contoh)</option>
-            </select></div>
-          <div><label>Label nomor induk dosen</label><input type="text" data-field="fmt.nipLabel" placeholder="NIP"></div>
-        </div>
-        <div class="grid2">
-          <div><label>Gaya Daftar Pustaka</label>
-            <select data-field="fmt.pustaka">
-              <option value="ieee">IEEE bernomor [1] (seperti contoh)</option>
-              <option value="apa">APA, urut A–Z, indentasi gantung</option>
-            </select></div>
-          <div><label>Posisi judul tabel</label>
-            <select data-field="fmt.capTabel">
-              <option value="bawah">Di bawah tabel (seperti contoh)</option>
-              <option value="atas">Di atas tabel</option>
-            </select></div>
-        </div>
-      </div>
-    </details>
-
-    <details class="section" id="pnSection">
-      <summary>Penomoran Halaman</summary>
-      <div class="section-body">
-        <div class="subhead">Posisi nomor</div>
-        <div class="grid2">
-          <div><label>Letak</label><select data-field="fmt.pn.pos"><option value="atas">Atas (header)</option><option value="bawah">Bawah (footer)</option></select></div>
-          <div><label>Perataan</label><select data-field="fmt.pn.align"><option value="kiri">Kiri</option><option value="tengah">Tengah</option><option value="kanan">Kanan</option></select></div>
-        </div>
-        <label>Halaman pembuka bab (BAB I, BAB II, …)</label>
-        <select data-field="fmt.pn.bab"><option value="sama">Sama seperti halaman lain</option><option value="bawah-tengah">Bawah tengah</option><option value="sembunyi">Tidak ditampilkan</option></select>
-
-        <div class="subhead">Bagian awal (Abstrak s.d. Daftar Isi)</div>
-        <div class="grid2">
-          <div><label>Format angka</label><select data-field="fmt.pn.fFmt"><option value="arab">Angka biasa: 1, 2, 3</option><option value="rk">Romawi kecil: i, ii, iii</option><option value="rb">Romawi besar: I, II, III</option></select></div>
-          <div><label>Mulai dari angka</label><input type="number" min="1" step="1" data-field="fmt.pn.fStart" data-num></div>
-        </div>
-        <div class="grid2">
-          <div><label>Halaman Cover</label><select data-field="fmt.pn.cover"><option value="skip">Tidak dihitung, tanpa nomor</option><option value="hide">Dihitung, nomor disembunyikan</option><option value="show">Dihitung, nomor ditampilkan</option></select></div>
-          <div><label>Lembar Pengesahan, Persetujuan &amp; Pernyataan</label><select data-field="fmt.pn.sign"><option value="skip">Tidak dihitung, tanpa nomor</option><option value="hide">Dihitung, nomor disembunyikan</option><option value="show">Dihitung, nomor ditampilkan</option></select></div>
-        </div>
-
-        <div class="subhead">Bagian isi (Bab I s.d. Lampiran)</div>
-        <div class="grid2">
-          <div><label>Format angka</label><select data-field="fmt.pn.bFmt"><option value="arab">Angka biasa: 1, 2, 3</option><option value="rk">Romawi kecil: i, ii, iii</option><option value="rb">Romawi besar: I, II, III</option></select></div>
-          <div><label>Urutan</label><select data-field="fmt.pn.bMode"><option value="lanjut">Melanjutkan bagian awal</option><option value="baru">Mulai baru dari angka…</option></select></div>
-        </div>
-        <div class="grid2">
-          <div><label>Mulai dari angka</label><input type="number" min="1" step="1" data-field="fmt.pn.bStart" data-num id="bStartInput"></div>
-        </div>
-
-        <div class="preset-row"><span class="hint" style="margin:0 4px 0 0;align-self:center">Pola cepat:</span>
-          <button class="chip" type="button" data-pnpreset="contoh">Seperti laporan contoh</button>
-          <button class="chip" type="button" data-pnpreset="standar">Romawi kecil + angka (umum)</button>
-        </div>
-        <div class="pn-sum" id="pnSummary">…</div>
-      </div>
-    </details>
+    <div class="group-label">Halaman awal</div>
 
     <details class="section" open>
       <summary>Halaman Sampul &amp; Identitas</summary>
@@ -343,7 +355,7 @@
 
         <label>Judul</label>
         <textarea data-field="judul" placeholder="Contoh: Penerapan Algoritma *Random Forest* untuk Prediksi …"></textarea>
-        <div class="hint">Gunakan <code>*teks*</code> untuk huruf miring (istilah asing), seperti pada judul contoh.</div>
+        <div class="hint">Gunakan <code>*teks*</code> untuk huruf miring (istilah asing).</div>
 
         <label>Logo Universitas (opsional)</label>
         <input type="file" id="logoInput" accept="image/*">
@@ -441,7 +453,7 @@
     <details class="section">
       <summary>Kata Pengantar</summary>
       <div class="section-body">
-        <textarea data-field="kataPengantar" style="min-height:170px;" placeholder="Puji dan syukur ke hadirat Tuhan Yang Maha Esa …"></textarea>
+        <textarea data-field="kataPengantar" style="min-height:170px;margin-top:8px" placeholder="Puji dan syukur ke hadirat Tuhan Yang Maha Esa …"></textarea>
         <div class="hint">Baris kosong = paragraf baru. Baris yang diawali <code>1.</code> menjadi daftar bernomor (untuk ucapan terima kasih). Kota, tanggal, nama dan NIM ditambahkan otomatis di akhir.</div>
       </div>
     </details>
@@ -451,9 +463,11 @@
       <div class="section-body">
         <label class="row-label"><input type="checkbox" data-field="incDTabel"> Sertakan Daftar Tabel</label>
         <label class="row-label"><input type="checkbox" data-field="incDGambar"> Sertakan Daftar Gambar</label>
-        <div class="hint">Daftar Isi, Daftar Tabel dan Daftar Gambar disusun otomatis lengkap dengan nomor halamannya dari judul bab, sub-bab, gambar dan tabel yang Anda isi.</div>
+        <div class="hint">Disusun otomatis lengkap dengan nomor halaman dari judul bab, sub-bab, gambar dan tabel yang Anda isi.</div>
       </div>
     </details>
+
+    <div class="group-label">Isi naskah</div>
 
     <details class="section" open>
       <summary id="babSummary">Bab I – III (Proposal)</summary>
@@ -462,6 +476,8 @@
         <div id="babContainer"></div>
       </div>
     </details>
+
+    <div class="group-label">Halaman akhir</div>
 
     <details class="section">
       <summary>Daftar Pustaka</summary>
@@ -480,19 +496,82 @@
       </div>
     </details>
 
-    <div class="export-bar">
-      <div class="dl-row"><button class="btn-primary" id="downloadBtn"><span>Unduh PDF</span></button>
-      <button class="btn-word" id="docxBtn" title="Dokumen Word asli (.docx): teks bisa disunting, Daftar Isi tertaut"><span>Unduh Word (.docx)</span></button></div>
-      <div class="btn-row">
-        <button class="btn-secondary" id="printBtn" title="Teks tajam dan bisa disalin; pilih Simpan sebagai PDF di dialog cetak">Cetak / Simpan PDF (browser)</button>
-        <button class="btn-secondary" id="saveJsonBtn">Simpan proyek (.json)</button>
-        <button class="btn-secondary" id="loadJsonBtn">Buka proyek (.json)</button>
-        <button class="btn-secondary" id="exampleBtn">Isi contoh data</button>
+    <div class="group-label">Pengaturan dokumen</div>
+
+    <details class="section">
+      <summary>Pengaturan Format</summary>
+      <div class="section-body">
+        <div class="grid4">
+          <div><label>Atas (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mt" data-num></div>
+          <div><label>Bawah (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mb" data-num></div>
+          <div><label>Kiri (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.ml" data-num></div>
+          <div><label>Kanan (cm)</label><input type="number" step="0.1" min="1" max="6" data-field="fmt.mr" data-num></div>
+        </div>
+        <div class="grid2">
+          <div><label>Spasi baris isi</label>
+            <select data-field="fmt.spasi" data-num>
+              <option value="1">1</option><option value="1.15">1,15</option><option value="1.5">1,5</option><option value="2">2 (seperti contoh)</option>
+            </select></div>
+          <div><label>Label nomor induk dosen</label><input type="text" data-field="fmt.nipLabel" placeholder="NIP"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Gaya Daftar Pustaka</label>
+            <select data-field="fmt.pustaka">
+              <option value="ieee">IEEE bernomor [1] (seperti contoh)</option>
+              <option value="apa">APA, urut A–Z, indentasi gantung</option>
+            </select></div>
+          <div><label>Posisi judul tabel</label>
+            <select data-field="fmt.capTabel">
+              <option value="bawah">Di bawah tabel (seperti contoh)</option>
+              <option value="atas">Di atas tabel</option>
+            </select></div>
+        </div>
       </div>
-      <button class="btn-secondary warn" id="resetBtn" style="margin-top:8px;">Kosongkan semua</button>
-      <input type="file" id="jsonInput" accept="application/json,.json" hidden>
-      <div class="status-msg" id="statusMsg"></div>
-    </div>
+    </details>
+
+    <details class="section" id="pnSection">
+      <summary>Penomoran Halaman</summary>
+      <div class="section-body">
+        <div class="subhead">Posisi nomor</div>
+        <div class="grid2">
+          <div><label>Letak</label><select data-field="fmt.pn.pos"><option value="atas">Atas (header)</option><option value="bawah">Bawah (footer)</option></select></div>
+          <div><label>Perataan</label><select data-field="fmt.pn.align"><option value="kiri">Kiri</option><option value="tengah">Tengah</option><option value="kanan">Kanan</option></select></div>
+        </div>
+        <label>Halaman pembuka bab (BAB I, BAB II, …)</label>
+        <select data-field="fmt.pn.bab"><option value="sama">Sama seperti halaman lain</option><option value="bawah-tengah">Bawah tengah</option><option value="sembunyi">Tidak ditampilkan</option></select>
+
+        <div class="subhead">Bagian awal (Abstrak s.d. Daftar Isi)</div>
+        <div class="grid2">
+          <div><label>Format angka</label><select data-field="fmt.pn.fFmt"><option value="arab">Angka biasa: 1, 2, 3</option><option value="rk">Romawi kecil: i, ii, iii</option><option value="rb">Romawi besar: I, II, III</option></select></div>
+          <div><label>Mulai dari angka</label><input type="number" min="1" step="1" data-field="fmt.pn.fStart" data-num></div>
+        </div>
+        <div class="grid2">
+          <div><label>Halaman Cover</label><select data-field="fmt.pn.cover"><option value="skip">Tidak dihitung, tanpa nomor</option><option value="hide">Dihitung, nomor disembunyikan</option><option value="show">Dihitung, nomor ditampilkan</option></select></div>
+          <div><label>Pengesahan, Persetujuan &amp; Pernyataan</label><select data-field="fmt.pn.sign"><option value="skip">Tidak dihitung, tanpa nomor</option><option value="hide">Dihitung, nomor disembunyikan</option><option value="show">Dihitung, nomor ditampilkan</option></select></div>
+        </div>
+
+        <div class="subhead">Bagian isi (Bab I s.d. Lampiran)</div>
+        <div class="grid2">
+          <div><label>Format angka</label><select data-field="fmt.pn.bFmt"><option value="arab">Angka biasa: 1, 2, 3</option><option value="rk">Romawi kecil: i, ii, iii</option><option value="rb">Romawi besar: I, II, III</option></select></div>
+          <div><label>Urutan</label><select data-field="fmt.pn.bMode"><option value="lanjut">Melanjutkan bagian awal</option><option value="baru">Mulai baru dari angka…</option></select></div>
+        </div>
+        <div class="grid2">
+          <div><label>Mulai dari angka</label><input type="number" min="1" step="1" data-field="fmt.pn.bStart" data-num id="bStartInput"></div>
+        </div>
+
+        <div class="preset-row"><span class="hint" style="margin:0 4px 0 0;align-self:center">Pola cepat:</span>
+          <button class="chip" type="button" data-pnpreset="contoh">Seperti laporan contoh</button>
+          <button class="chip" type="button" data-pnpreset="standar">Romawi kecil + angka (umum)</button>
+        </div>
+        <div class="pn-sum" id="pnSummary">…</div>
+      </div>
+    </details>
+   </div>
+
+    <footer class="form-footer">
+      <b>Format bawaan:</b> Times New Roman 12pt, spasi 2, margin kiri 4 cm / kanan 3 cm, atas–bawah 2,5 cm. Sesuaikan dengan pedoman kampus di <b>Pengaturan dokumen</b>.<br>
+      Pratinjau sudah dipaginasi persis seperti hasil PDF; Daftar Isi, Tabel dan Gambar terisi otomatis. Isian tersimpan otomatis di browser ini.
+    </footer>
   </div>
 
   <div class="preview-panel" id="previewPanel">
@@ -1312,7 +1391,7 @@ $('downloadBtn').addEventListener('click', async ()=>{
     setStatus('Isi minimal Judul dan Nama Penulis sebelum mengunduh PDF.'); return;
   }
   if(!window.jspdf){ setStatus('Pustaka PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
-  const btn=$('downloadBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span><span>Memproses PDF…</span>';
+  const btn=$('downloadBtn'), btnHtml=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner"></span><span>Memproses PDF…</span>';
   const pv=$('preview'), host=$('exportHost');
   let pages=[];
   try{
@@ -1363,7 +1442,7 @@ $('downloadBtn').addEventListener('click', async ()=>{
     if(pages.length) pv.replaceChildren(...pages);
     document.body.classList.remove('exporting');
     overlay(false);
-    btn.disabled=false; btn.innerHTML='<span>Unduh PDF</span>';
+    btn.disabled=false; btn.innerHTML=btnHtml;
   }
 });
 
@@ -1826,7 +1905,7 @@ $('docxBtn').addEventListener('click', async ()=>{
   if(!String(state.judul).trim() || !String(state.penulis).trim()){
     setStatus('Isi minimal Judul dan Nama Penulis sebelum mengunduh Word.'); return;
   }
-  const btn=$('docxBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner dark"></span><span>Menyusun Word…</span>';
+  const btn=$('docxBtn'), btnHtml=btn.innerHTML; btn.disabled=true; btn.innerHTML='<span class="spinner dark"></span><span>Menyusun Word…</span>';
   try{
     await flushRender();
     const blob=await buildDocx();
@@ -1835,7 +1914,7 @@ $('docxBtn').addEventListener('click', async ()=>{
   }catch(err){
     console.error(err); setStatus('Gagal membuat Word: '+(err && err.message ? err.message : 'tidak diketahui'));
   }finally{
-    btn.disabled=false; btn.innerHTML='<span>Unduh Word (.docx)</span>';
+    btn.disabled=false; btn.innerHTML=btnHtml;
   }
 });
 
@@ -1971,6 +2050,12 @@ $('jsonInput').addEventListener('change', async e=>{
 $('resetBtn').addEventListener('click', e=>confirmClick(e.currentTarget, 'Klik lagi untuk mengosongkan', ()=>{
   state=defaultState(); openBabs.clear(); openBabs.add(0); syncForm(); schedule(20); queueSave(); setStatus('Semua isian dikosongkan.');
 }));
+
+/* ===================== MENU PROYEK ===================== */
+const projectMenu=$('projectMenu');
+document.addEventListener('click', e=>{ if(projectMenu.open && !projectMenu.contains(e.target)) projectMenu.open=false; });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && projectMenu.open){ projectMenu.open=false; projectMenu.querySelector('summary').focus(); } });
+['saveJsonBtn','loadJsonBtn'].forEach(id=>$(id).addEventListener('click', ()=>{ projectMenu.open=false; }));
 
 /* ===================== MOBILE TABS ===================== */
 const tabForm=$('tabForm'), tabPreview=$('tabPreview'), previewPanel=$('previewPanel');
